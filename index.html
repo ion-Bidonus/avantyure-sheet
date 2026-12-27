@@ -12,7 +12,7 @@
       --accent: #c89b54;
       --paper: #d8c39e;
       --field-ink: #19120c;
---skill-blue: #2458a6;
+      --skill-blue: #2458a6;
     }
     * { box-sizing: border-box; }
     body {
@@ -50,11 +50,92 @@
     button:hover, label.btn:hover { background: #4a3f34; }
     button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
     .stage {
+      position: relative;
       display: flex;
       justify-content: center;
       padding: 16px;
       width: 100%;
     }
+
+    /* Разворачиваемое окошко «Подсчёт ОХ» слева от листа */
+    .ox-drawer {
+      position: fixed;
+      left: 12px;
+      top: 76px;
+      z-index: 9500;
+      width: 240px;
+      max-width: calc(100vw - 24px);
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid rgba(200,155,84,.55);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.55);
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .ox-drawer__toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: #3a3129;
+      color: var(--ink);
+      border: none;
+      border-radius: 0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ox-drawer__toggle:hover { background: #4a3f34; }
+    .ox-drawer__body {
+      display: none;
+      padding: 10px 11px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .ox-drawer.is-open .ox-drawer__body { display: block; }
+    .ox-total-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 7px 9px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(200,155,84,.35);
+    }
+    .ox-total-label { opacity: .85; font-size: 12px; }
+    .ox-total-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .ox-total-value.is-neg { color: #ff7b72; }
+    .ox-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .ox-item {
+      padding: 4px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.05);
+      text-align: center;
+      line-height: 1.25;
+      font-size: 11px;
+    }
+    .ox-item strong { display: block; font-size: 10px; opacity: .8; }
+    .ox-hint {
+      margin-top: 8px;
+      font-size: 10.5px;
+      opacity: .75;
+      line-height: 1.3;
+    }
+
     .sheet {
       position: relative;
       display: none;
@@ -191,7 +272,7 @@
       display: block;
     }
 
-/* Сетка навыков (3 колонки x 10 строк) */
+    /* Сетка навыков (3 колонки x 10 строк) */
     .skills-grid {
       position: absolute;
       z-index: 6;
@@ -249,8 +330,6 @@
     }
     .skill-toggle:hover {
       background: rgba(36, 88, 166, 0.16);
-    }
-    }
     }
     .skill-toggle:focus-visible {
       outline: 1.5px solid var(--accent);
@@ -365,7 +444,7 @@
 
     .status { font-size: 12px; opacity: .9; margin-left: auto; }
     @media print {
-      .toolbar { display: none; }
+      .toolbar, .ox-drawer { display: none; }
       body, .stage { background: #fff; padding: 0; }
       .sheet { display: block !important; box-shadow: none; width: 100%; page-break-after: always; }
       .field, .show-boxes .field, .show-boxes .stat-card, .show-boxes .prof-wheel, .show-boxes .skills-grid {
@@ -386,17 +465,35 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v16 · Навыки и концентрация</span>
+    <span id="statusText" class="status">v19 · Подсчёт ОХ</span>
   </div>
 
   <div class="stage">
+    <!-- Разворачиваемое окошко «Подсчёт ОХ» -->
+    <aside id="oxDrawer" class="ox-drawer" aria-label="Подсчёт ОХ">
+      <button type="button" class="ox-drawer__toggle" id="btnOxToggle" aria-expanded="false">
+        <span>Подсчёт ОХ</span>
+        <span id="oxChevron">▸</span>
+      </button>
+      <div class="ox-drawer__body">
+        <div class="ox-total-box">
+          <span class="ox-total-label">Итого ОХ</span>
+          <span id="oxTotal" class="ox-total-value">0</span>
+        </div>
+        <div id="oxBreakdown" class="ox-breakdown"></div>
+        <div class="ox-hint">
+          1–9 вычитаются по модулю таблицы, 10 = 0, 11–30 прибавляются.
+        </div>
+      </div>
+    </aside>
+
     <!-- Лист 1 (слоистый) -->
     <div id="sheet1" class="sheet is-active show-boxes">
       <div class="layer-bg"></div>
       <div class="layer-underlay" id="sheet1Underlay"></div>
       <img class="sheet-overlay" src="./assets/sheet-1-overlay.png" alt="Оверлей Листа 1" />
 
-      <!-- ХАРАКТЕРИСТИКИ (не трогаем) -->
+      <!-- ХАРАКТЕРИСТИКИ -->
       <!-- Ряд 1 -->
       <div class="stat-card" style="left:2.6%;top:4.2%;">
         <div class="stat-header"><span class="stat-label">СИЛА</span></div>
@@ -513,13 +610,13 @@
       <input class="field center xs" data-key="atk6_dmg"  style="left:82.6%;top:38.0%;width:6.4%;height:2.5%;" />
       <input class="field xs"        data-key="atk6_prop" style="left:89.3%;top:38.0%;width:8.2%;height:2.5%;" />
 
-      <!-- КОНЦЕНТРАЦИЯ И СОСТОЯНИЯ (иконка чуть левее с зазором) -->
+      <!-- КОНЦЕНТРАЦИЯ И СОСТОЯНИЯ -->
       <div class="art-layer art-layer--blend" style="left:66.9%;top:46.1%;width:2.0%;height:2.4%;">
         <img src="./assets/concentration-icon.png" alt="" />
       </div>
       <textarea class="field sm" data-key="conditions" placeholder="Состояния..." style="left:67.6%;top:49.5%;width:29.8%;height:11.8%;"></textarea>
 
-      <!-- ДОСПЕХИ И ЗАЩИТА (отдельные иконки) -->
+      <!-- ДОСПЕХИ И ЗАЩИТА -->
       <div class="art-layer art-layer--blend" style="left:34.1%;top:51.6%;width:5.9%;height:8.2%;">
         <img src="./assets/shield-icon.png" alt="" />
       </div>
@@ -652,7 +749,7 @@
       <input class="field center med" data-key="res9_val"  style="left:88.3%;top:90.1%;width:9.1%;height:4.2%;" />
     </div>
 
-    <!-- Лист 2 (без изменений) -->
+    <!-- Лист 2 -->
     <div id="sheet2" class="sheet show-boxes" style="aspect-ratio:auto;">
       <img class="sheet-bg" src="./assets/sheet-2.png" alt="Лист 2 персонажа" />
 
@@ -666,6 +763,19 @@
   <script>
     const STORAGE_KEY = "avantyure_sheet_v1";
     const STATS = ["str", "dex", "con", "int", "wis", "cha", "wil", "acc", "aim"];
+
+    const OX_TABLE = {
+      1: 13, 2: 11, 3: 9, 4: 7, 5: 5, 6: 4, 7: 3, 8: 2, 9: 1,
+      10: 0,
+      11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 16: 7, 17: 9, 18: 11, 19: 13, 20: 15,
+      21: 18, 22: 21, 23: 24, 24: 27, 25: 30, 26: 34, 27: 38, 28: 42, 29: 46, 30: 50
+    };
+
+    const STAT_LABELS_RU = {
+      str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ",
+      int: "ИНТ", wis: "МУД", cha: "ХАР",
+      wil: "ВОЛ", acc: "ТОЧ", aim: "МЕТ"
+    };
 
     // 30 навыков (3 колонки по 10 строк)
     const SKILLS = [
@@ -704,7 +814,7 @@
       { key: "sk_persuasion",    label: "УБЕЖДЕНИЕ" }
     ];
 
-const SKILL_SVGS = {
+    const SKILL_SVGS = {
       0: `<svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9.2" fill="none" stroke="#19120c" stroke-width="2.1"/>
           </svg>`,
@@ -728,7 +838,7 @@ const SKILL_SVGS = {
       3: "Мастерство"
     };
 
-function renderSkills() {
+    function renderSkills() {
       const grid = document.getElementById("skillsGrid");
       if (!grid) return;
       grid.innerHTML = SKILLS.map(sk => `
@@ -828,6 +938,35 @@ function renderSkills() {
       return num;
     }
 
+    function getOxDelta(rawVal) {
+      if (rawVal === null || Number.isNaN(rawVal)) return 0;
+      const clamped = Math.max(1, Math.min(30, rawVal));
+      const base = OX_TABLE[clamped] ?? 0;
+      return clamped < 10 ? -base : base;
+    }
+
+    function syncOxCalculator() {
+      const totalEl = document.getElementById("oxTotal");
+      const breakdownEl = document.getElementById("oxBreakdown");
+      if (!totalEl || !breakdownEl) return;
+
+      let sum = 0;
+      const cards = STATS.map(statKey => {
+        const valEl = document.querySelector(`[data-stat-val="${statKey}"]`);
+        const digits = valEl ? valEl.value.replace(/\D+/g, "") : "";
+        const num = digits === "" ? null : Math.max(1, Math.min(30, parseInt(digits, 10)));
+        const delta = getOxDelta(num);
+        sum += delta;
+        const deltaText = delta > 0 ? `+${delta}` : String(delta);
+        const shownVal = num === null ? "—" : String(num);
+        return `<div class="ox-item"><strong>${STAT_LABELS_RU[statKey]} (${shownVal})</strong>${deltaText}</div>`;
+      });
+
+      totalEl.textContent = String(sum);
+      totalEl.classList.toggle("is-neg", sum < 0);
+      breakdownEl.innerHTML = cards.join("");
+    }
+
     function syncModifier(statKey) {
       const valEl = document.querySelector(`[data-stat-val="${statKey}"]`);
       const modEl = document.querySelector(`[data-auto-mod="${statKey}"]`);
@@ -838,7 +977,20 @@ function renderSkills() {
 
     function syncAllModifiers() {
       STATS.forEach(syncModifier);
+      syncOxCalculator();
     }
+
+    (function initOxDrawer() {
+      const drawer = document.getElementById("oxDrawer");
+      const btn = document.getElementById("btnOxToggle");
+      const chevron = document.getElementById("oxChevron");
+      if (!drawer || !btn) return;
+      btn.addEventListener("click", () => {
+        const open = drawer.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+        if (chevron) chevron.textContent = open ? "▾" : "▸";
+      });
+    })();
 
     window.avantyureShowSheet = function (num) {
       const s1 = document.getElementById("sheet1");
@@ -906,6 +1058,7 @@ function renderSkills() {
       if (!target || !target.matches("[data-key]")) return;
       if (target.matches("[data-stat-val]")) {
         syncModifier(target.dataset.statVal);
+        syncOxCalculator();
       }
       saveData();
     });
@@ -925,6 +1078,7 @@ function renderSkills() {
       if (target.value === "0") {
         target.value = "1";
         syncModifier(target.dataset.statVal);
+        syncOxCalculator();
         saveData();
       }
     }, true);
