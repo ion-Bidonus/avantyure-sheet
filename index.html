@@ -19,35 +19,37 @@
       color: var(--ink);
     }
     .toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: relative;
+      z-index: 9999;
+      pointer-events: auto;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
       padding: 10px 14px;
       background: var(--panel);
-      border-bottom: 1px solid rgba(255,255,255,.12);
+      border-bottom: 1px solid rgba(255,255,255,.15);
     }
     button, label.btn {
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: #3a3129;
       color: var(--ink);
-      border: 1px solid rgba(200,155,84,.45);
+      border: 1px solid rgba(200,155,84,.5);
       border-radius: 6px;
       padding: 6px 10px;
       cursor: pointer;
       font-size: 13px;
       line-height: 1.2;
     }
+    button:hover, label.btn:hover { background: #4a3f34; }
     button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
     .stage {
       display: flex;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       width: 100%;
     }
     .sheet {
@@ -72,26 +74,29 @@
       z-index: 10;
       background: transparent;
       border: none;
-      border-radius: 3px;
+      border-radius: 2px;
       color: #19120c;
       font-weight: 700;
       padding: 0 2px;
-      font-size: clamp(9px, 0.98vw, 13px);
+      font-size: clamp(9px, 0.95vw, 13px);
       line-height: 1.15;
       overflow: hidden;
+      resize: none;
     }
     .field.center { text-align: center; }
     .field.big { font-size: clamp(12px, 1.75vw, 23px); }
     .field.med { font-size: clamp(10px, 1.25vw, 17px); }
-    .field.sm { font-size: clamp(8px, 0.85vw, 11.5px); }
-    .field::placeholder { color: rgba(25, 18, 12, 0.35); font-weight: 500; }
+    .field.sm { font-size: clamp(8px, 0.8vw, 11px); }
+    .field::placeholder { color: rgba(25, 18, 12, 0.3); font-weight: 500; }
     .field:focus {
       outline: 2px solid var(--accent);
       background: rgba(255, 250, 235, 0.9);
     }
+
+    /* Подсветка границ для проверки попадания в красные квадраты */
     .show-boxes .field {
-      background: rgba(255, 248, 220, 0.38);
-      border: 1px dashed rgba(140, 40, 20, 0.78);
+      background: rgba(220, 40, 40, 0.25);
+      border: 1px solid rgba(180, 20, 20, 0.85);
     }
 
     .status { font-size: 12px; opacity: .9; margin-left: auto; }
@@ -105,17 +110,16 @@
   </style>
 </head>
 <body>
-  <div class="toolbar" id="toolbar">
-    <button id="btnSheet1" data-action="sheet1" class="active" type="button">Лист 1</button>
-    <button id="btnSheet2" data-action="sheet2" type="button">Лист 2</button>
-    <button id="btnGrid" data-action="grid" class="active" type="button">Сетка полей</button>
-    <button id="btnCal" data-action="cal" type="button">Координаты: ВЫКЛ</button>
-    <button id="btnExport" data-action="export" type="button">Скачать JSON</button>
+  <div class="toolbar">
+    <button id="btnSheet1" class="active" type="button" onclick="window.avantyureShowSheet(1)">Лист 1</button>
+    <button id="btnSheet2" type="button" onclick="window.avantyureShowSheet(2)">Лист 2</button>
+    <button id="btnGrid" class="active" type="button" onclick="window.avantyureToggleGrid()">Сетка полей</button>
+    <button id="btnExport" type="button" onclick="window.avantyureExport()">Скачать JSON</button>
     <label class="btn" for="fileImport">Загрузить JSON</label>
-    <input id="fileImport" type="file" accept=".json,application/json" style="display:none" />
-    <button id="btnPrint" data-action="print" type="button">Печать / PDF</button>
-    <button id="btnReset" data-action="reset" type="button">Сбросить</button>
-    <span id="statusText" class="status">v4 · Автосохранение включено</span>
+    <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
+    <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
+    <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
+    <span id="statusText" class="status">v5 · Готово</span>
   </div>
 
   <div class="stage">
@@ -123,44 +127,247 @@
     <div id="sheet1" class="sheet is-active show-boxes">
       <img class="sheet-bg" src="./assets/sheet-1.png" alt="Лист 1 персонажа" />
 
-      <!-- ХАРАКТЕРИСТИКИ (3x3: сдвинуто под актуальный скрин) -->
-      <input class="field center big" data-key="str_mod" placeholder="+0" style="left:4.2%;top:8.6%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="str_val" placeholder="10" style="left:5.1%;top:14.4%;width:3.6%;height:2.2%;" />
+      <!-- ХАРАКТЕРИСТИКИ (3x3: модификаторы и значения в овалах) -->
+      <!-- Ряд 1 -->
+      <input class="field center big" data-key="str_mod" placeholder="+0" style="left:4.6%;top:7.2%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="str_val" placeholder="10" style="left:5.1%;top:12.6%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="dex_mod" placeholder="+0" style="left:14.2%;top:8.6%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="dex_val" placeholder="10" style="left:15.1%;top:14.4%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="dex_mod" placeholder="+0" style="left:14.7%;top:7.2%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="dex_val" placeholder="10" style="left:15.2%;top:12.6%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="con_mod" placeholder="+0" style="left:24.1%;top:8.6%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="con_val" placeholder="10" style="left:25.0%;top:14.4%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="con_mod" placeholder="+0" style="left:24.8%;top:7.2%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="con_val" placeholder="10" style="left:25.3%;top:12.6%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="int_mod" placeholder="+0" style="left:4.2%;top:20.8%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="int_val" placeholder="10" style="left:5.1%;top:26.6%;width:3.6%;height:2.2%;" />
+      <!-- Ряд 2 -->
+      <input class="field center big" data-key="int_mod" placeholder="+0" style="left:4.6%;top:18.0%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="int_val" placeholder="10" style="left:5.1%;top:23.4%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="wis_mod" placeholder="+0" style="left:14.2%;top:20.8%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="wis_val" placeholder="10" style="left:15.1%;top:26.6%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="wis_mod" placeholder="+0" style="left:14.7%;top:18.0%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="wis_val" placeholder="10" style="left:15.2%;top:23.4%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="cha_mod" placeholder="+0" style="left:24.1%;top:20.8%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="cha_val" placeholder="10" style="left:25.0%;top:26.6%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="cha_mod" placeholder="+0" style="left:24.8%;top:18.0%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="cha_val" placeholder="10" style="left:25.3%;top:23.4%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="wil_mod" placeholder="+0" style="left:4.2%;top:33.0%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="wil_val" placeholder="10" style="left:5.1%;top:38.8%;width:3.6%;height:2.2%;" />
+      <!-- Ряд 3 -->
+      <input class="field center big" data-key="wil_mod" placeholder="+0" style="left:4.6%;top:28.8%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="wil_val" placeholder="10" style="left:5.1%;top:34.2%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="acc_mod" placeholder="+0" style="left:14.2%;top:33.0%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="acc_val" placeholder="10" style="left:15.1%;top:38.8%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="acc_mod" placeholder="+0" style="left:14.7%;top:28.8%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="acc_val" placeholder="10" style="left:15.2%;top:34.2%;width:3.4%;height:1.9%;" />
 
-      <input class="field center big" data-key="aim_mod" placeholder="+0" style="left:24.1%;top:33.0%;width:5.4%;height:3.8%;" />
-      <input class="field center sm" data-key="aim_val" placeholder="10" style="left:25.0%;top:38.8%;width:3.6%;height:2.2%;" />
+      <input class="field center big" data-key="aim_mod" placeholder="+0" style="left:24.8%;top:28.8%;width:4.4%;height:5.0%;" />
+      <input class="field center sm"  data-key="aim_val" placeholder="10" style="left:25.3%;top:34.2%;width:3.4%;height:1.9%;" />
 
-      <!-- ШАПКА ЦЕНТР (сохраняем удачное выравнивание) -->
-      <input class="field center med" data-key="profBonus" placeholder="+3" style="left:35.0%;top:8.2%;width:3.4%;height:3.8%;" />
-      <input class="field center big" data-key="level" placeholder="1" style="left:60.0%;top:6.5%;width:3.8%;height:5.6%;" />
+      <!-- ШАПКА ЦЕНТР -->
+      <input class="field center med" data-key="profBonus" placeholder="+3" style="left:35.9%;top:7.2%;width:2.7%;height:3.6%;" />
+      <input class="field center big" data-key="level" placeholder="1" style="left:60.6%;top:6.2%;width:3.2%;height:4.9%;" />
 
-      <input class="field med" data-key="name" placeholder="Имя" style="left:42.5%;top:16.2%;width:18.5%;height:3.2%;" />
+      <input class="field med" data-key="name" placeholder="Имя" style="left:41.9%;top:16.2%;width:17.4%;height:2.8%;" />
 
-      <input class="field center" data-key="ancestry" placeholder="Родословная" style="left:34.2%;top:21.2%;width:15.0%;height:2.8%;" />
-      <input class="field center" data-key="origin" placeholder="Происхождение" style="left:50.2%;top:21.2%;width:15.0%;height:2.8%;" />
+      <input class="field center" data-key="ancestry" placeholder="Родословная" style="left:34.6%;top:20.4%;width:14.2%;height:2.8%;" />
+      <input class="field center" data-key="origin" placeholder="Происхождение" style="left:49.6%;top:20.4%;width:14.6%;height:2.8%;" />
 
-      <input class="field center" data-key="profession" placeholder="Профессия" style="left:34.2%;top:27.4%;width:15.0%;height:2.8%;" />
-      <input class="field center" data-key="background" placeholder="Предыстория" style="left:50.2%;top:27.4%;width:15.0%;height:2.8%;" />
+      <input class="field center" data-key="profession" placeholder="Профессия" style="left:34.6%;top:26.5%;width:14.2%;height:2.8%;" />
+      <input class="field center" data-key="background" placeholder="Предыстория" style="left:49.6%;top:26.5%;width:14.6%;height:2.8%;" />
 
-      <input class="
+      <input class="field center" data-key="className" placeholder="Класс" style="left:34.6%;top:32.7%;width:14.2%;height:2.8%;" />
+      <input class="field center" data-key="subclass" placeholder="Архетип" style="left:49.6%;top:32.7%;width:14.6%;height:2.8%;" />
+
+      <!-- ПЕРЕМЕЩЕНИЕ И ЧУВСТВА -->
+      <textarea class="field sm" data-key="speed" placeholder="Ходьба: 30" style="left:69.1%;top:6.9%;width:12.1%;height:8.4%;"></textarea>
+      <textarea class="field sm" data-key="senses" placeholder="Зрение, интуиция" style="left:82.2%;top:6.9%;width:12.2%;height:8.4%;"></textarea>
+
+      <!-- ДОСПЕХИ И ЗАЩИТА -->
+      <input class="field center med" data-key="shield_bonus" placeholder="+3" style="left:35.3%;top:53.1%;width:2.8%;height:3.2%;" />
+      <input class="field center" data-key="shield_hp" placeholder="1/6" style="left:40.4%;top:56.8%;width:3.8%;height:2.1%;" />
+      <input class="field center med" data-key="armor_pz" placeholder="14" style="left:47.7%;top:55.1%;width:3.0%;height:3.0%;" />
+      <input class="field center" data-key="armor_hp" placeholder="3/10" style="left:54.3%;top:56.8%;width:3.8%;height:2.1%;" />
+      <input class="field center med" data-key="armor_stamina" placeholder="3" style="left:60.7%;top:54.2%;width:2.9%;height:2.3%;" />
+
+      <!-- ЗДОРОВЬЕ: кости слева + сердце -->
+      <input class="field center sm" data-key="hp_d12" style="left:35.7%;top:64.8%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="hp_d10" style="left:35.7%;top:69.7%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="hp_d8"  style="left:35.7%;top:74.6%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="hp_d6"  style="left:35.7%;top:79.4%;width:1.7%;height:1.9%;" />
+
+      <input class="field center med" data-key="hp_cur" placeholder="66" style="left:40.3%;top:66.1%;width:2.8%;height:3.6%;" />
+      <input class="field center med" data-key="hp_max" placeholder="67" style="left:43.8%;top:66.1%;width:2.8%;height:3.6%;" />
+
+      <!-- РАССУДОК: мозг + кости справа -->
+      <input class="field center med" data-key="sanity_cur" placeholder="66" style="left:51.9%;top:66.1%;width:2.8%;height:3.6%;" />
+      <input class="field center med" data-key="sanity_max" placeholder="67" style="left:55.4%;top:66.1%;width:2.8%;height:3.6%;" />
+
+      <input class="field center sm" data-key="san_d12" style="left:61.6%;top:64.8%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="san_d10" style="left:61.6%;top:69.7%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="san_d8"  style="left:61.6%;top:74.6%;width:1.7%;height:1.9%;" />
+      <input class="field center sm" data-key="san_d6"  style="left:61.6%;top:79.4%;width:1.7%;height:1.9%;" />
+
+      <!-- РЕШИМОСТЬ -->
+      <input class="field center med" data-key="resolve_cur" placeholder="5" style="left:47.5%;top:75.2%;width:3.4%;height:3.1%;" />
+
+      <!-- УЯЗВИМОСТИ / СОПРОТИВЛЕНИЯ / ИММУНИТЕТЫ -->
+      <textarea class="field sm" data-key="vulnerabilities" style="left:35.0%;top:85.7%;width:8.5%;height:10.3%;"></textarea>
+      <textarea class="field sm" data-key="resistances"     style="left:44.7%;top:85.7%;width:8.7%;height:10.3%;"></textarea>
+      <textarea class="field sm" data-key="immunities"      style="left:54.5%;top:85.7%;width:8.7%;height:10.3%;"></textarea>
+
+      <!-- ПРОЧИЕ ВЛАДЕНИЯ И ЯЗЫКИ -->
+      <textarea class="field sm" data-key="prof_armor_weapons" style="left:3.6%;top:73.1%;width:17.5%;height:11.6%;"></textarea>
+      <textarea class="field sm" data-key="prof_competencies"  style="left:22.7%;top:73.1%;width:8.2%;height:20.6%;"></textarea>
+      <textarea class="field sm" data-key="languages"          style="left:3.6%;top:86.2%;width:17.5%;height:7.1%;"></textarea>
+
+      <!-- РЕСУРСЫ (3x3: верхняя строка + нижний блок) -->
+      <!-- Ряд 1 -->
+      <input class="field center sm" data-key="res1_name" style="left:67.4%;top:66.1%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res1_val" style="left:67.4%;top:68.5%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res2_name" style="left:77.8%;top:66.1%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res2_val" style="left:77.8%;top:68.5%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res3_name" style="left:88.1%;top:66.1%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res3_val" style="left:88.1%;top:68.5%;width:9.3%;height:4.4%;" />
+
+      <!-- Ряд 2 -->
+      <input class="field center sm" data-key="res4_name" style="left:67.4%;top:76.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res4_val" style="left:67.4%;top:78.6%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res5_name" style="left:77.8%;top:76.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res5_val" style="left:77.8%;top:78.6%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res6_name" style="left:88.1%;top:76.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res6_val" style="left:88.1%;top:78.6%;width:9.3%;height:4.4%;" />
+
+      <!-- Ряд 3 -->
+      <input class="field center sm" data-key="res7_name" style="left:67.4%;top:86.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res7_val" style="left:67.4%;top:88.6%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res8_name" style="left:77.8%;top:86.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res8_val" style="left:77.8%;top:88.6%;width:9.3%;height:4.4%;" />
+
+      <input class="field center sm" data-key="res9_name" style="left:88.1%;top:86.2%;width:9.3%;height:2.0%;" />
+      <input class="field center med" data-key="res9_val" style="left:88.1%;top:88.6%;width:9.3%;height:4.4%;" />
+    </div>
+
+    <!-- Лист 2 -->
+    <div id="sheet2" class="sheet show-boxes">
+      <img class="sheet-bg" src="./assets/sheet-2.png" alt="Лист 2 персонажа" />
+
+      <textarea class="field" data-key="appearance" placeholder="Внешность" style="left:36.5%;top:18.5%;width:27%;height:37%;"></textarea>
+      <textarea class="field" data-key="personality" placeholder="Личность и религия" style="left:36.5%;top:64.5%;width:27%;height:28%;"></textarea>
+      <textarea class="field" data-key="backpack" placeholder="Снаряжение / Багаж" style="left:3.5%;top:32.5%;width:28.5%;height:60%;"></textarea>
+      <textarea class="field" data-key="features" placeholder="Эффекты и способности" style="left:69.5%;top:33%;width:28.5%;height:63%;"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "avantyure_sheet_v1";
+
+    function setStatus(msg) {
+      const el = document.getElementById("statusText");
+      if (el) el.textContent = msg;
+    }
+
+    function getFields() {
+      return Array.from(document.querySelectorAll("[data-key]"));
+    }
+
+    function readData() {
+      const data = {};
+      getFields().forEach(el => { data[el.dataset.key] = el.value; });
+      return data;
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(readData()));
+        setStatus("Сохранено в браузере");
+      } catch (e) {
+        setStatus("Ошибка сохранения");
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        getFields().forEach(el => {
+          if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) {
+            el.value = data[el.dataset.key];
+          }
+        });
+      } catch (e) {
+        setStatus("Не удалось прочитать сохранение");
+      }
+    }
+
+    window.avantyureShowSheet = function (num) {
+      const s1 = document.getElementById("sheet1");
+      const s2 = document.getElementById("sheet2");
+      const b1 = document.getElementById("btnSheet1");
+      const b2 = document.getElementById("btnSheet2");
+      const isFirst = num === 1;
+      s1.classList.toggle("is-active", isFirst);
+      s2.classList.toggle("is-active", !isFirst);
+      b1.classList.toggle("active", isFirst);
+      b2.classList.toggle("active", !isFirst);
+      setStatus(isFirst ? "Открыт Лист 1" : "Открыт Лист 2");
+    };
+
+    window.avantyureToggleGrid = function () {
+      const s1 = document.getElementById("sheet1");
+      const s2 = document.getElementById("sheet2");
+      const bGrid = document.getElementById("btnGrid");
+      const enabled = !s1.classList.contains("show-boxes");
+      s1.classList.toggle("show-boxes", enabled);
+      s2.classList.toggle("show-boxes", enabled);
+      bGrid.classList.toggle("active", enabled);
+      setStatus(enabled ? "Сетка полей: ВКЛ" : "Сетка полей: ВЫКЛ");
+    };
+
+    window.avantyureExport = function () {
+      const blob = new Blob([JSON.stringify(readData(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "avantyure-character.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus("JSON скачан");
+    };
+
+    window.avantyureImport = async function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        getFields().forEach(el => {
+          if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) {
+            el.value = data[el.dataset.key];
+          }
+        });
+        saveData();
+        setStatus("JSON загружен");
+      } catch (e) {
+        setStatus("Ошибка файла JSON");
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    window.avantyureReset = function () {
+      if (!window.confirm("Очистить все поля листа?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      getFields().forEach(el => { el.value = ""; });
+      setStatus("Поля очищены");
+    };
+
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.matches("[data-key]")) saveData();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
