@@ -106,7 +106,7 @@
       position: absolute;
       z-index: 4;
       width: 9.0%;
-      height: 11.8%;
+      height: 11.6%;
     }
     .stat-card img {
       width: 100%;
@@ -266,21 +266,21 @@
       <div class="layer-underlay" id="sheet1Underlay"></div>
       <img class="sheet-overlay" src="./assets/sheet-1-overlay.png" alt="Оверлей Листа 1" />
 
-<!-- ХАРАКТЕРИСТИКИ (3x3, приподняты над линией НАВЫКИ) -->
+<!-- ХАРАКТЕРИСТИКИ (3x3, баланс между ХАРАКТЕРИСТИКИ и НАВЫКИ) -->
       <!-- Ряд 1 -->
-      <div class="stat-card" style="left:2.6%;top:3.2%;">
+      <div class="stat-card" style="left:2.6%;top:4.2%;">
         <div class="stat-header"><span class="stat-label">СИЛА</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="str_mod" data-auto-mod="str" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="str_val" data-stat-val="str" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:12.7%;top:3.2%;">
+      <div class="stat-card" style="left:12.7%;top:4.2%;">
         <div class="stat-header"><span class="stat-label">ЛОВКОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="dex_mod" data-auto-mod="dex" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="dex_val" data-stat-val="dex" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:22.8%;top:3.2%;">
+      <div class="stat-card" style="left:22.8%;top:4.2%;">
         <div class="stat-header"><span class="stat-label stat-label--long">ТЕЛОСЛОЖЕНИЕ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="con_mod" data-auto-mod="con" placeholder="0" readonly tabindex="-1" />
@@ -288,19 +288,19 @@
       </div>
 
       <!-- Ряд 2 -->
-      <div class="stat-card" style="left:2.6%;top:14.5%;">
+      <div class="stat-card" style="left:2.6%;top:15.4%;">
         <div class="stat-header"><span class="stat-label">ИНТЕЛЛЕКТ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="int_mod" data-auto-mod="int" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="int_val" data-stat-val="int" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:12.7%;top:14.5%;">
+      <div class="stat-card" style="left:12.7%;top:15.4%;">
         <div class="stat-header"><span class="stat-label">МУДРОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="wis_mod" data-auto-mod="wis" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="wis_val" data-stat-val="wis" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:22.8%;top:14.5%;">
+      <div class="stat-card" style="left:22.8%;top:15.4%;">
         <div class="stat-header"><span class="stat-label">ХАРИЗМА</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="cha_mod" data-auto-mod="cha" placeholder="0" readonly tabindex="-1" />
@@ -308,19 +308,19 @@
       </div>
 
       <!-- Ряд 3 -->
-      <div class="stat-card" style="left:2.6%;top:25.8%;">
+      <div class="stat-card" style="left:2.6%;top:26.6%;">
         <div class="stat-header"><span class="stat-label">ВОЛЯ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="wil_mod" data-auto-mod="wil" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="wil_val" data-stat-val="wil" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:12.7%;top:25.8%;">
+      <div class="stat-card" style="left:12.7%;top:26.6%;">
         <div class="stat-header"><span class="stat-label">ТОЧНОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="acc_mod" data-auto-mod="acc" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="acc_val" data-stat-val="acc" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:22.8%;top:25.8%;">
+      <div class="stat-card" style="left:22.8%;top:26.6%;">
         <div class="stat-header"><span class="stat-label">МЕТКОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="aim_mod" data-auto-mod="aim" placeholder="0" readonly tabindex="-1" />
@@ -390,17 +390,17 @@
       <input class="field center sm"  data-key="armor_hp"      placeholder="3/10" style="left:54.5%;top:57.1%;width:3.5%;height:1.9%;" />
       <input class="field center med" data-key="armor_stamina" placeholder="3"    style="left:60.5%;top:54.6%;width:2.6%;height:2.2%;" />
 
-<!-- ЗДОРОВЬЕ И РАССУДОК (плотно к центральным перегородкам) -->
+<!-- ЗДОРОВЬЕ И РАССУДОК (симметрично к перегородкам, с небольшим зазором) -->
       <input class="field center sm" data-key="hp_d12" style="left:35.8%;top:66.1%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d10" style="left:35.8%;top:70.9%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d8"  style="left:35.8%;top:75.7%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d6"  style="left:35.8%;top:80.4%;width:1.6%;height:1.8%;" />
 
-      <input class="field center med" data-key="hp_cur"     placeholder="66" style="left:39.4%;top:69.2%;width:2.7%;height:3.4%;" />
-      <input class="field center med" data-key="hp_max"     placeholder="67" style="left:43.0%;top:69.2%;width:2.7%;height:3.4%;" />
+      <input class="field center med" data-key="hp_cur"     placeholder="66" style="left:39.6%;top:69.2%;width:2.3%;height:3.4%;" />
+      <input class="field center med" data-key="hp_max"     placeholder="67" style="left:42.6%;top:69.2%;width:2.3%;height:3.4%;" />
 
-      <input class="field center med" data-key="sanity_cur" placeholder="66" style="left:52.7%;top:69.2%;width:2.7%;height:3.4%;" />
-      <input class="field center med" data-key="sanity_max" placeholder="67" style="left:56.3%;top:69.2%;width:2.7%;height:3.4%;" />
+      <input class="field center med" data-key="sanity_cur" placeholder="66" style="left:53.0%;top:69.2%;width:2.3%;height:3.4%;" />
+      <input class="field center med" data-key="sanity_max" placeholder="67" style="left:56.0%;top:69.2%;width:2.3%;height:3.4%;" />
 
       <input class="field center sm" data-key="san_d12" style="left:61.7%;top:66.1%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="san_d10" style="left:61.7%;top:70.9%;width:1.6%;height:1.8%;" />
