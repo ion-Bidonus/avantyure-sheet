@@ -196,14 +196,14 @@
       position: absolute;
       z-index: 6;
       left: 3.1%;
-      top: 39.8%;
+      top: 41.3%;
       width: 28.4%;
-      height: 27.2%;
+      height: 26.2%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-auto-flow: column;
       grid-template-rows: repeat(10, 1fr);
-      column-gap: 4px;
+      column-gap: 5px;
       row-gap: 1px;
       align-items: center;
     }
@@ -211,12 +211,12 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
       height: 100%;
     }
     .skill-name {
-      font-size: clamp(5.3px, 0.52vw, 7.8px);
+      font-size: clamp(6.4px, 0.66vw, 9.8px);
       font-weight: 600;
       color: var(--field-ink);
       white-space: nowrap;
@@ -226,10 +226,15 @@
       cursor: default;
       user-select: text;
     }
+    .skill-row[data-skill="sk_focus"] .skill-name,
+    .skill-row[data-skill="sk_insight"] .skill-name {
+      font-size: clamp(5.5px, 0.54vw, 8.1px);
+      letter-spacing: -0.03em;
+    }
     .skill-toggle {
       flex: 0 0 auto;
-      width: clamp(9px, 0.92vw, 13.5px);
-      height: clamp(9px, 0.92vw, 13.5px);
+      width: clamp(11px, 1.08vw, 15.5px);
+      height: clamp(11px, 1.08vw, 15.5px);
       padding: 0;
       margin: 0;
       border: none;
@@ -244,6 +249,7 @@
     }
     .skill-toggle:hover {
       background: rgba(36, 88, 166, 0.16);
+    }
     }
     }
     .skill-toggle:focus-visible {
@@ -722,11 +728,11 @@
       3: "Мастерство"
     };
 
-    function renderSkills() {
+function renderSkills() {
       const grid = document.getElementById("skillsGrid");
       if (!grid) return;
       grid.innerHTML = SKILLS.map(sk => `
-        <div class="skill-row">
+        <div class="skill-row" data-skill="${sk.key}">
           <span class="skill-name" title="${sk.label}">${sk.label}</span>
           <button type="button"
                   class="skill-toggle"
