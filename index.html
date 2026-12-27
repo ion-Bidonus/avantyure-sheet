@@ -101,8 +101,25 @@
       pointer-events: none;
     }
 
+    /* Отдельные иконки и рамки */
+    .art-layer {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+    }
+    .art-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .art-layer--blend img {
+      mix-blend-mode: multiply;
+    }
+
     /* Контейнеры компонентов */
-.stat-card {
+    .stat-card {
       position: absolute;
       z-index: 4;
       width: 9.0%;
@@ -256,7 +273,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v12 · Слои готово</span>
+    <span id="statusText" class="status">v13 · Отдельные слои</span>
   </div>
 
   <div class="stage">
@@ -266,7 +283,7 @@
       <div class="layer-underlay" id="sheet1Underlay"></div>
       <img class="sheet-overlay" src="./assets/sheet-1-overlay.png" alt="Оверлей Листа 1" />
 
-<!-- ХАРАКТЕРИСТИКИ (3x3, баланс между ХАРАКТЕРИСТИКИ и НАВЫКИ) -->
+      <!-- ХАРАКТЕРИСТИКИ (не трогаем) -->
       <!-- Ряд 1 -->
       <div class="stat-card" style="left:2.6%;top:4.2%;">
         <div class="stat-header"><span class="stat-label">СИЛА</span></div>
@@ -380,27 +397,73 @@
       <input class="field center xs" data-key="atk6_dmg"  style="left:82.6%;top:38.0%;width:6.4%;height:2.5%;" />
       <input class="field xs"        data-key="atk6_prop" style="left:89.3%;top:38.0%;width:8.2%;height:2.5%;" />
 
-      <!-- СОСТОЯНИЯ -->
+      <!-- КОНЦЕНТРАЦИЯ И СОСТОЯНИЯ -->
+      <div class="art-layer art-layer--blend" style="left:67.6%;top:45.4%;width:3.2%;height:3.6%;">
+        <img src="./assets/concentration-icon.png" alt="" />
+      </div>
       <textarea class="field sm" data-key="conditions" placeholder="Состояния..." style="left:67.6%;top:49.5%;width:29.8%;height:11.8%;"></textarea>
 
-      <!-- ДОСПЕХИ И ЗАЩИТА -->
-      <input class="field center med" data-key="shield_bonus"  placeholder="+3"   style="left:35.8%;top:53.7%;width:2.5%;height:2.6%;" />
-      <input class="field center sm"  data-key="shield_hp"     placeholder="1/6"  style="left:40.6%;top:57.1%;width:3.5%;height:1.9%;" />
-      <input class="field center med" data-key="armor_pz"      placeholder="14"   style="left:47.4%;top:55.5%;width:2.8%;height:2.7%;" />
-      <input class="field center sm"  data-key="armor_hp"      placeholder="3/10" style="left:54.5%;top:57.1%;width:3.5%;height:1.9%;" />
-      <input class="field center med" data-key="armor_stamina" placeholder="3"    style="left:60.5%;top:54.6%;width:2.6%;height:2.2%;" />
+      <!-- ДОСПЕХИ И ЗАЩИТА (отдельные иконки) -->
+      <div class="art-layer art-layer--blend" style="left:34.1%;top:51.6%;width:5.9%;height:8.2%;">
+        <img src="./assets/shield-icon.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:45.7%;top:52.2%;width:6.2%;height:7.6%;">
+        <img src="./assets/defense-chest-icon.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:58.9%;top:51.9%;width:5.9%;height:8.0%;">
+        <img src="./assets/armor-icon.png" alt="" />
+      </div>
 
-<!-- ЗДОРОВЬЕ И РАССУДОК (симметрично к перегородкам, с небольшим зазором) -->
+      <input class="field center med" data-key="shield_bonus"  placeholder="+3"   style="left:35.7%;top:54.3%;width:2.7%;height:2.8%;" />
+      <input class="field center sm"  data-key="shield_hp"     placeholder="1/6"  style="left:40.6%;top:57.1%;width:3.5%;height:1.9%;" />
+      <input class="field center med" data-key="armor_pz"      placeholder="14"   style="left:47.4%;top:55.4%;width:2.8%;height:2.7%;" />
+      <input class="field center sm"  data-key="armor_hp"      placeholder="3/10" style="left:54.5%;top:57.1%;width:3.5%;height:1.9%;" />
+      <input class="field center med" data-key="armor_stamina" placeholder="3"    style="left:60.5%;top:54.8%;width:2.7%;height:2.5%;" />
+
+      <!-- ЗДОРОВЬЕ, РАССУДОК, КОСТИ И РЕШИМОСТЬ -->
+      <div class="art-layer art-layer--blend" style="left:35.4%;top:65.6%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d12.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:35.4%;top:70.4%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d10.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:35.4%;top:75.2%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d8.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:35.4%;top:79.9%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d6.png" alt="" />
+      </div>
+
+      <div class="art-layer art-layer--blend" style="left:37.9%;top:64.5%;width:10.6%;height:16.5%;">
+        <img src="./assets/heart-frame.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:50.8%;top:64.6%;width:11.2%;height:16.2%;">
+        <img src="./assets/sanity-frame.png" alt="" />
+      </div>
+
       <input class="field center sm" data-key="hp_d12" style="left:35.8%;top:66.1%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d10" style="left:35.8%;top:70.9%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d8"  style="left:35.8%;top:75.7%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="hp_d6"  style="left:35.8%;top:80.4%;width:1.6%;height:1.8%;" />
 
-      <input class="field center med" data-key="hp_cur"     placeholder="66" style="left:39.6%;top:69.2%;width:2.3%;height:3.4%;" />
-      <input class="field center med" data-key="hp_max"     placeholder="67" style="left:42.6%;top:69.2%;width:2.3%;height:3.4%;" />
+      <input class="field center med" data-key="hp_cur"     placeholder="66" style="left:39.6%;top:69.4%;width:2.3%;height:3.3%;" />
+      <input class="field center med" data-key="hp_max"     placeholder="67" style="left:42.6%;top:69.4%;width:2.3%;height:3.3%;" />
 
-      <input class="field center med" data-key="sanity_cur" placeholder="66" style="left:53.0%;top:69.2%;width:2.3%;height:3.4%;" />
-      <input class="field center med" data-key="sanity_max" placeholder="67" style="left:56.0%;top:69.2%;width:2.3%;height:3.4%;" />
+      <input class="field center med" data-key="sanity_cur" placeholder="66" style="left:53.0%;top:69.4%;width:2.3%;height:3.3%;" />
+      <input class="field center med" data-key="sanity_max" placeholder="67" style="left:56.0%;top:69.4%;width:2.3%;height:3.3%;" />
+
+      <div class="art-layer art-layer--blend" style="left:61.3%;top:65.6%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d12.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:61.3%;top:70.4%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d10.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:61.3%;top:75.2%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d8.png" alt="" />
+      </div>
+      <div class="art-layer art-layer--blend" style="left:61.3%;top:79.9%;width:2.4%;height:3.1%;">
+        <img src="./assets/dice-d6.png" alt="" />
+      </div>
 
       <input class="field center sm" data-key="san_d12" style="left:61.7%;top:66.1%;width:1.6%;height:1.8%;" />
       <input class="field center sm" data-key="san_d10" style="left:61.7%;top:70.9%;width:1.6%;height:1.8%;" />
@@ -408,7 +471,7 @@
       <input class="field center sm" data-key="san_d6"  style="left:61.7%;top:80.4%;width:1.6%;height:1.8%;" />
 
       <!-- РЕШИМОСТЬ -->
-      <input class="field center med" data-key="resolve_cur" placeholder="5" style="left:47.8%;top:76.3%;width:2.8%;height:2.7%;" />
+      <input class="field center med" data-key="resolve_cur" placeholder="5" style="left:47.8%;top:76.5%;width:2.8%;height:2.8%;" />
 
       <!-- УЯЗВИМОСТИ / СОПРОТИВЛЕНИЯ / ИММУНИТЕТЫ -->
       <textarea class="field sm" data-key="vulnerabilities" style="left:35.2%;top:86.4%;width:8.3%;height:9.6%;"></textarea>
@@ -420,7 +483,19 @@
       <textarea class="field sm" data-key="prof_competencies"  style="left:22.4%;top:73.8%;width:8.8%;height:20.2%;"></textarea>
       <textarea class="field sm" data-key="languages"          style="left:3.6%;top:86.6%;width:17.5%;height:6.8%;"></textarea>
 
-      <!-- РЕСУРСЫ (3x3) -->
+      <!-- РЕСУРСЫ (3x3 с рамками) -->
+      <div class="art-layer art-layer--blend" style="left:67.4%;top:65.6%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:77.6%;top:65.6%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:87.8%;top:65.6%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+
+      <div class="art-layer art-layer--blend" style="left:67.4%;top:76.0%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:77.6%;top:76.0%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:87.8%;top:76.0%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+
+      <div class="art-layer art-layer--blend" style="left:67.4%;top:86.5%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:77.6%;top:86.5%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+      <div class="art-layer art-layer--blend" style="left:87.8%;top:86.5%;width:10.1%;height:8.8%;"><img src="./assets/resource-frame.png" alt="" /></div>
+
       <input class="field center xs"  data-key="res1_name" style="left:67.9%;top:66.9%;width:9.1%;height:1.8%;" />
       <input class="field center med" data-key="res1_val"  style="left:67.9%;top:69.2%;width:9.1%;height:4.2%;" />
       <input class="field center xs"  data-key="res2_name" style="left:78.1%;top:66.9%;width:9.1%;height:1.8%;" />
