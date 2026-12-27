@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Avantyure — Лист персонажа</title>
+  <style>
+    :root {
+      --bg: #1b1714;
+      --panel: #2a241f;
+      --ink: #f3ead8;
+      --accent: #c89b54;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    button, label.btn {
+      background: #3a3129;
+      color: var(--ink);
+      border: 1px solid rgba(200,155,84,.45);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
+    .stage {
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+    .sheet {
+      position: relative;
+      width: min(100%, 1100px);
+      aspect-ratio: 4 / 3;
+      background: #d8c39e center / cover no-repeat;
+      box-shadow: 0 14px 40px rgba(0,0,0,.55);
+      overflow: hidden;
+    }
+    .sheet.sheet-1 { background-image: url("./assets/sheet-1.jpg"); }
+    .sheet.sheet-2 { background-image: url("./assets/sheet-2.jpg"); display: none; }
+    .field {
+      position: absolute;
+      background: rgba(255, 250, 235, 0.72);
+      border: 1px dashed rgba(60, 40, 20, 0.45);
+      border-radius: 4px;
+      color: #1b140e;
+      font-weight: 600;
+      padding: 2px 6px;
+      font-size: clamp(10px, 1.25vw, 15px);
+    }
+    .field:focus {
+      outline: 2px solid var(--accent);
+      background: rgba(255, 252, 244, 0.96);
+    }
+    .hint {
+      font-size: 12px;
+      opacity: .8;
+      margin-left: auto;
+    }
+    @media print {
+      .toolbar { display: none; }
+      body, .stage { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; width: 100%; page-break-after: always; }
+      .sheet.sheet-2 { display: block; }
+      .field { background: transparent; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btnSheet1" class="active" type="button">Лист 1</button>
+    <button id="btnSheet2" type="button">Лист 2</button>
+    <button id="btnExport" type="button">Скачать JSON</button>
+    <label class="btn">Загрузить JSON <input id="fileImport" type="file" accept=".json" hidden /></label>
+    <button id="btnPrint" type="button">Печать / PDF</button>
+    <button id="btnReset" type="button">Сбросить</button>
+    <span class="hint">Автосохранение включено</span>
+  </div>
+
+  <div class="stage">
+    <!-- Лист 1: стартовые поля (координаты в % подгоним по твоим скринам) -->
+    <div id="sheet1" class="sheet sheet-1">
+      <input class="field" data-key="name" placeholder="Имя" style="left:45%;top:20%;width:22%;height:4%;" />
+      <input class="field" data-key="level" placeholder="Ур." style="left:72%;top:11%;width:6%;height:6%;text-align:center;" />
+      <input class="field" data-key="profBonus" placeholder="+БМ" style="left:33%;top:19%;width:6%;height:5%;text-align:center;" />
+      <input class="field" data-key="ancestry" placeholder="Родословная" style="left:38%;top:25%;width:18%;height:4%;" />
+      <input class="field" data-key="origin" placeholder="Происхождение" style="left:60%;top:25%;width:18%;height:4%;" />
+      <input class="field" data-key="className" placeholder="Класс" style="left:38%;top:35%;width:18%;height:4%;" />
+      <input class="field" data-key="subclass" placeholder="Архетип" style="left:60%;top:35%;width:18%;height:4%;" />
+    </div>
+
+    <!-- Лист 2 -->
+    <div id="sheet2" class="sheet sheet-2">
+      <textarea class="field" data-key="appearance" placeholder="Внешность" style="left:37%;top:18%;width:26%;height:38%;resize:none;"></textarea>
+      <textarea class="field" data-key="personality" placeholder="Личность и религия" style="left:37%;top:64%;width:26%;height:28%;resize:none;"></textarea>
+      <textarea class="field" data-key="backpack" placeholder="Снаряжение / Багаж" style="left:4%;top:32%;width:28%;height:60%;resize:none;"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "avantyure_sheet_v1";
+    const fields = [...document.querySelectorAll("[data-key]")];
+
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        fields.forEach(el => { if (data[el.dataset.key] !== undefined) el.value = data[el.dataset.key]; });
+      } catch {}
+    }
+    function save() {
+      const data = {};
+      fields.forEach(el => { data[el.dataset.key] = el.value; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    fields.forEach(el => el.addEventListener("input", save));
+
+    const s1 = document.getElementById("sheet1");
+    const s2 = document.getElementById("sheet2");
+    const b1 = document.getElementById("btnSheet1");
+    const b2 = document.getElementById("btnSheet2");
+    b1.onclick = () => { s1.style.display = "block"; s2.style.display = "none"; b1.classList.add("active"); b2.classList.remove("active"); };
+    b2.onclick = () => { s1.style.display = "none"; s2.style.display = "block"; b2.classList.add("active"); b1.classList.remove("active"); };
+
+    document.getElementById("btnPrint").onclick = () => window.print();
+    document.getElementById("btnReset").onclick = () => {
+      if (!confirm("Очистить все поля листа?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      fields.forEach(el => el.value = "");
+    };
+    document.getElementById("btnExport").onclick = () => {
+      const blob = new Blob([localStorage.getItem(STORAGE_KEY) || "{}"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "avantyure-character.json";
+      a.click();
+    };
+    document.getElementById("fileImport").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      localStorage.setItem(STORAGE_KEY, await file.text());
+      load();
+    };
+    load();
+  </script>
+</body>
+</html>
