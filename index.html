@@ -119,7 +119,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v7 · Готово</span>
+    <span id="statusText" class="status">v8 · Готово</span>
   </div>
 
   <div class="stage">
@@ -127,36 +127,36 @@
     <div id="sheet1" class="sheet is-active show-boxes">
       <img class="sheet-bg" src="./assets/sheet-1.png" alt="Лист 1 персонажа" />
 
-      <!-- ХАРАКТЕРИСТИКИ (3x3) -->
+      <!-- ХАРАКТЕРИСТИКИ (3x3: отступ под круг/звезду + компактный овал значения) -->
       <!-- Ряд 1 -->
-      <input class="field center big" data-key="str_mod" placeholder="+0" style="left:4.9%;top:7.7%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="str_val" placeholder="10" style="left:5.3%;top:13.3%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="str_mod" placeholder="+0" style="left:5.2%;top:8.4%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="str_val" placeholder="10" style="left:5.8%;top:13.2%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="dex_mod" placeholder="+0" style="left:15.0%;top:7.7%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="dex_val" placeholder="10" style="left:15.4%;top:13.3%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="dex_mod" placeholder="+0" style="left:15.3%;top:8.4%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="dex_val" placeholder="10" style="left:15.9%;top:13.2%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="con_mod" placeholder="+0" style="left:25.1%;top:7.7%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="con_val" placeholder="10" style="left:25.5%;top:13.3%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="con_mod" placeholder="+0" style="left:25.4%;top:8.4%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="con_val" placeholder="10" style="left:26.0%;top:13.2%;width:2.3%;height:2.1%;" />
 
       <!-- Ряд 2 -->
-      <input class="field center big" data-key="int_mod" placeholder="+0" style="left:4.9%;top:18.8%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="int_val" placeholder="10" style="left:5.3%;top:24.4%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="int_mod" placeholder="+0" style="left:5.2%;top:19.5%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="int_val" placeholder="10" style="left:5.8%;top:24.3%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="wis_mod" placeholder="+0" style="left:15.0%;top:18.8%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="wis_val" placeholder="10" style="left:15.4%;top:24.4%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="wis_mod" placeholder="+0" style="left:15.3%;top:19.5%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="wis_val" placeholder="10" style="left:15.9%;top:24.3%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="cha_mod" placeholder="+0" style="left:25.1%;top:18.8%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="cha_val" placeholder="10" style="left:25.5%;top:24.4%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="cha_mod" placeholder="+0" style="left:25.4%;top:19.5%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="cha_val" placeholder="10" style="left:26.0%;top:24.3%;width:2.3%;height:2.1%;" />
 
       <!-- Ряд 3 -->
-      <input class="field center big" data-key="wil_mod" placeholder="+0" style="left:4.9%;top:29.9%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="wil_val" placeholder="10" style="left:5.3%;top:35.5%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="wil_mod" placeholder="+0" style="left:5.2%;top:30.6%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="wil_val" placeholder="10" style="left:5.8%;top:35.4%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="acc_mod" placeholder="+0" style="left:15.0%;top:29.9%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="acc_val" placeholder="10" style="left:15.4%;top:35.5%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="acc_mod" placeholder="+0" style="left:15.3%;top:30.6%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="acc_val" placeholder="10" style="left:15.9%;top:35.4%;width:2.3%;height:2.1%;" />
 
-      <input class="field center big" data-key="aim_mod" placeholder="+0" style="left:25.1%;top:29.9%;width:4.0%;height:4.2%;" />
-      <input class="field center sm"  data-key="aim_val" placeholder="10" style="left:25.5%;top:35.5%;width:3.2%;height:1.9%;" />
+      <input class="field center big" data-key="aim_mod" placeholder="+0" style="left:25.4%;top:30.6%;width:3.6%;height:3.6%;" />
+      <input class="field center xs"  data-key="aim_val" placeholder="10" style="left:26.0%;top:35.4%;width:2.3%;height:2.1%;" />
 
       <!-- ШАПКА ЦЕНТР -->
       <input class="field center med" data-key="profBonus" placeholder="+3" style="left:36.6%;top:7.8%;width:2.6%;height:3.3%;" />
@@ -247,7 +247,7 @@
       <!-- ПРОЧИЕ ВЛАДЕНИЯ И ЯЗЫКИ -->
       <textarea class="field sm" data-key="prof_armor_weapons" style="left:3.6%;top:74.4%;width:17.5%;height:9.8%;"></textarea>
       <textarea class="field sm" data-key="prof_competencies"  style="left:22.4%;top:73.8%;width:8.8%;height:20.2%;"></textarea>
-      <textarea class="field sm" data-key="languages"          style="left:3.6%;top:86.6%;width:27.4%;height:6.6%;"></textarea>
+      <textarea class="field sm" data-key="languages"          style="left:3.6%;top:86.6%;width:17.5%;height:6.8%;"></textarea>
 
       <!-- РЕСУРСЫ (3x3) -->
       <!-- Ряд 1 -->
