@@ -12,6 +12,7 @@
       --accent: #c89b54;
       --paper: #d8c39e;
       --field-ink: #19120c;
+      --skill-red: #b52a24;
     }
     * { box-sizing: border-box; }
     body {
@@ -190,6 +191,71 @@
       display: block;
     }
 
+    /* Сетка навыков (3 колонки x 10 строк) */
+    .skills-grid {
+      position: absolute;
+      z-index: 6;
+      left: 3.1%;
+      top: 41.8%;
+      width: 28.4%;
+      height: 28.2%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-template-rows: repeat(10, 1fr);
+      column-gap: 4px;
+      row-gap: 1px;
+      align-items: center;
+    }
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      min-width: 0;
+      height: 100%;
+      padding-right: 1px;
+    }
+    .skill-name {
+      font-size: clamp(5.6px, 0.56vw, 8.6px);
+      font-weight: 600;
+      color: var(--field-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1;
+      cursor: default;
+      user-select: text;
+    }
+    .skill-toggle {
+      flex: 0 0 auto;
+      width: clamp(10px, 1.0vw, 15px);
+      height: clamp(10px, 1.0vw, 15px);
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--field-ink);
+      line-height: 1;
+    }
+    .skill-toggle:hover {
+      background: rgba(181, 42, 36, 0.14);
+    }
+    .skill-toggle:focus-visible {
+      outline: 1.5px solid var(--accent);
+    }
+    .skill-toggle svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
     .field {
       position: absolute;
       z-index: 6;
@@ -285,8 +351,9 @@
 
     .show-boxes .field,
     .show-boxes .stat-card,
-    .show-boxes .prof-wheel {
-      background: rgba(220, 40, 40, 0.16);
+    .show-boxes .prof-wheel,
+    .show-boxes .skills-grid {
+      background: rgba(220, 40, 40, 0.14);
       outline: 1px solid rgba(180, 20, 20, 0.85);
     }
 
@@ -295,7 +362,7 @@
       .toolbar { display: none; }
       body, .stage { background: #fff; padding: 0; }
       .sheet { display: block !important; box-shadow: none; width: 100%; page-break-after: always; }
-      .field, .show-boxes .field, .show-boxes .stat-card, .show-boxes .prof-wheel {
+      .field, .show-boxes .field, .show-boxes .stat-card, .show-boxes .prof-wheel, .show-boxes .skills-grid {
         background: transparent;
         outline: none;
       }
@@ -313,7 +380,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v15 · Полный код</span>
+    <span id="statusText" class="status">v16 · Навыки и концентрация</span>
   </div>
 
   <div class="stage">
@@ -384,6 +451,9 @@
         <input class="field center xs  stat-val" data-key="aim_val" data-stat-val="aim" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
 
+      <!-- НАВЫКИ (30 шт., генерируются скриптом с кликабельными кружками) -->
+      <div id="skillsGrid" class="skills-grid"></div>
+
       <!-- БОНУС МАСТЕРСТВА И УРОВЕНЬ -->
       <div class="prof-wheel">
         <img src="./assets/prof-wheel.png" alt="" />
@@ -437,8 +507,8 @@
       <input class="field center xs" data-key="atk6_dmg"  style="left:82.6%;top:38.0%;width:6.4%;height:2.5%;" />
       <input class="field xs"        data-key="atk6_prop" style="left:89.3%;top:38.0%;width:8.2%;height:2.5%;" />
 
-      <!-- КОНЦЕНТРАЦИЯ И СОСТОЯНИЯ -->
-      <div class="art-layer art-layer--blend" style="left:67.4%;top:46.1%;width:2.1%;height:2.5%;">
+      <!-- КОНЦЕНТРАЦИЯ И СОСТОЯНИЯ (иконка чуть левее с зазором) -->
+      <div class="art-layer art-layer--blend" style="left:66.9%;top:46.1%;width:2.0%;height:2.4%;">
         <img src="./assets/concentration-icon.png" alt="" />
       </div>
       <textarea class="field sm" data-key="conditions" placeholder="Состояния..." style="left:67.6%;top:49.5%;width:29.8%;height:11.8%;"></textarea>
@@ -591,6 +661,94 @@
     const STORAGE_KEY = "avantyure_sheet_v1";
     const STATS = ["str", "dex", "con", "int", "wis", "cha", "wil", "acc", "aim"];
 
+    // 30 навыков (3 колонки по 10 строк)
+    const SKILLS = [
+      // Колонка 1
+      { key: "sk_alchemy",       label: "АЛХИМИЯ" },
+      { key: "sk_analysis",      label: "АНАЛИЗ" },
+      { key: "sk_arcana",        label: "АРКАНА" },
+      { key: "sk_athletics",     label: "АТЛЕТИКА" },
+      { key: "sk_ancient_lore",  label: "ВЕТХОЗНАНИЕ" },
+      { key: "sk_attention",     label: "ВНИМАНИЕ" },
+      { key: "sk_survival",      label: "ВЫЖИВАНИЕ" },
+      { key: "sk_endurance",     label: "ВЫНОСЛИВОСТЬ" },
+      { key: "sk_literacy",      label: "ГРАМОТНОСТЬ" },
+      { key: "sk_handling",      label: "ДРЕССИРОВКА" },
+      // Колонка 2
+      { key: "sk_riding",        label: "ЕЗДА" },
+      { key: "sk_intimidation",  label: "ЗАПУГИВАНИЕ" },
+      { key: "sk_history",       label: "ИСТОРИЯ" },
+      { key: "sk_maneuver",      label: "МАНЁВРЕННОСТЬ" },
+      { key: "sk_insight",       label: "ПРОНИЦАТЕЛЬНОСТЬ" },
+      { key: "sk_focus",         label: "СОСРЕДОТОЧЕННОСТЬ" },
+      { key: "sk_medicine",      label: "МЕДИЦИНА" },
+      { key: "sk_mechanics",     label: "МЕХАНИКА" },
+      { key: "sk_motor",         label: "МОТОРИКА" },
+      { key: "sk_charm",         label: "ОБВОРОЖЕНИЕ" },
+      // Колонка 3
+      { key: "sk_deception",     label: "ОБМАН" },
+      { key: "sk_society",       label: "ОБЩЕСТВО" },
+      { key: "sk_occultism",     label: "ОККУЛЬТИЗМ" },
+      { key: "sk_swimming",      label: "ПЛАВАНИЕ" },
+      { key: "sk_nature",        label: "ПРИРОДА" },
+      { key: "sk_religion",      label: "РЕЛИГИЯ" },
+      { key: "sk_reflex",        label: "РЕФЛЕКС" },
+      { key: "sk_crafting",      label: "РУКОДЕЛИЕ" },
+      { key: "sk_stealth",       label: "СКРЫТНОСТЬ" },
+      { key: "sk_persuasion",    label: "УБЕЖДЕНИЕ" }
+    ];
+
+    const SKILL_SVGS = {
+      0: `<svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2" fill="none" stroke="#19120c" stroke-width="2.1"/>
+          </svg>`,
+      1: `<svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.8 A9.2 9.2 0 0 0 12 21.2 Z" fill="#b52a24"/>
+            <circle cx="12" cy="12" r="9.2" fill="none" stroke="#19120c" stroke-width="2.1"/>
+          </svg>`,
+      2: `<svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2" fill="#b52a24" stroke="#19120c" stroke-width="2.1"/>
+          </svg>`,
+      3: `<svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.2 L14.95 8.55 L21.9 9.4 L16.75 14.2 L18.1 21.1 L12 17.75 L5.9 21.1 L7.25 14.2 L2.1 9.4 L9.05 8.55 Z"
+                  fill="#b52a24" stroke="#19120c" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>`
+    };
+
+    const SKILL_TITLES = {
+      0: "Нет владения",
+      1: "Половина владения",
+      2: "Владение",
+      3: "Мастерство"
+    };
+
+    function renderSkills() {
+      const grid = document.getElementById("skillsGrid");
+      if (!grid) return;
+      grid.innerHTML = SKILLS.map(sk => `
+        <div class="skill-row">
+          <span class="skill-name" title="${sk.label}">${sk.label}</span>
+          <button type="button"
+                  class="skill-toggle"
+                  data-skill-key="${sk.key}"
+                  data-skill-state="0"
+                  title="${sk.label}: Нет владения"
+                  aria-label="${sk.label}">
+            ${SKILL_SVGS[0]}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function setSkillState(btn, state) {
+      const s = Number(state) || 0;
+      const safeState = (s >= 0 && s <= 3) ? s : 0;
+      btn.dataset.skillState = String(safeState);
+      btn.innerHTML = SKILL_SVGS[safeState];
+      const name = btn.getAttribute("aria-label") || "";
+      btn.title = `${name}: ${SKILL_TITLES[safeState]}`;
+    }
+
     function setStatus(msg) {
       const el = document.getElementById("statusText");
       if (el) el.textContent = msg;
@@ -600,10 +758,28 @@
       return Array.from(document.querySelectorAll("[data-key]"));
     }
 
+    function getSkillButtons() {
+      return Array.from(document.querySelectorAll("[data-skill-key]"));
+    }
+
     function readData() {
       const data = {};
       getFields().forEach(el => { data[el.dataset.key] = el.value; });
+      getSkillButtons().forEach(btn => { data[btn.dataset.skillKey] = Number(btn.dataset.skillState) || 0; });
       return data;
+    }
+
+    function applyData(data) {
+      getFields().forEach(el => {
+        if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) {
+          el.value = data[el.dataset.key];
+        }
+      });
+      getSkillButtons().forEach(btn => {
+        if (Object.prototype.hasOwnProperty.call(data, btn.dataset.skillKey)) {
+          setSkillState(btn, data[btn.dataset.skillKey]);
+        }
+      });
     }
 
     function saveData() {
@@ -619,12 +795,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const data = JSON.parse(raw);
-        getFields().forEach(el => {
-          if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) {
-            el.value = data[el.dataset.key];
-          }
-        });
+        applyData(JSON.parse(raw));
       } catch (e) {
         setStatus("Не удалось прочитать сохранение");
       }
@@ -704,12 +875,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        const data = JSON.parse(await file.text());
-        getFields().forEach(el => {
-          if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) {
-            el.value = data[el.dataset.key];
-          }
-        });
+        applyData(JSON.parse(await file.text()));
         saveData();
         syncAllModifiers();
         setStatus("JSON загружен");
@@ -724,6 +890,7 @@
       if (!window.confirm("Очистить все поля листа?")) return;
       localStorage.removeItem(STORAGE_KEY);
       getFields().forEach(el => { el.value = ""; });
+      getSkillButtons().forEach(btn => setSkillState(btn, 0));
       syncAllModifiers();
       setStatus("Поля очищены");
     };
@@ -737,6 +904,15 @@
       saveData();
     });
 
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-skill-key]");
+      if (!btn) return;
+      const current = Number(btn.dataset.skillState) || 0;
+      const next = (current + 1) % 4;
+      setSkillState(btn, next);
+      saveData();
+    });
+
     document.addEventListener("blur", function (e) {
       const target = e.target;
       if (!target || !target.matches("[data-stat-val]")) return;
@@ -747,6 +923,7 @@
       }
     }, true);
 
+    renderSkills();
     loadData();
     syncAllModifiers();
   </script>
