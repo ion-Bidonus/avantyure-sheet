@@ -80,6 +80,8 @@
       inset: 0;
       z-index: 2;
       pointer-events: none;
+      outline: none !important;
+      background: transparent !important;
     }
     .sheet-overlay {
       position: absolute;
@@ -103,8 +105,8 @@
     .stat-card {
       position: absolute;
       z-index: 4;
-      width: 7.2%;
-      height: 10.2%;
+      width: 9.2%;
+      height: 12.6%;
     }
     .stat-card img {
       width: 100%;
@@ -117,35 +119,25 @@
     .stat-header {
       position: absolute;
       left: 14%;
-      right: 10%;
-      top: 13.5%;
+      right: 14%;
+      top: 19%;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
       line-height: 1;
     }
     .stat-label {
-      font-size: clamp(5.2px, 0.48vw, 7.6px);
+      font-size: clamp(6px, 0.62vw, 9.5px);
       font-weight: 600;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
       color: var(--field-ink);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       cursor: text;
     }
-    .stat-marks {
-      font-size: clamp(5px, 0.46vw, 7.2px);
-      font-weight: 400;
-      color: var(--field-ink);
-      opacity: 0.85;
-      white-space: nowrap;
-      pointer-events: none;
-      user-select: none;
-      flex-shrink: 0;
-    }
+    .stat-label--long {
+      font-size: clamp(4.8px, 0.48vw, 7.2px);
+      letter-spacing: -0.04em;
     }
     .prof-wheel {
       position: absolute;
@@ -171,6 +163,8 @@
       width: 5.0%;
       height: 7.2%;
       pointer-events: none;
+      outline: none !important;
+      background: transparent !important;
     }
     .xp-frame img {
       width: 100%;
@@ -262,7 +256,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v11 · Слои готово</span>
+    <span id="statusText" class="status">v12 · Слои готово</span>
   </div>
 
   <div class="stage">
@@ -272,62 +266,62 @@
       <div class="layer-underlay" id="sheet1Underlay"></div>
       <img class="sheet-overlay" src="./assets/sheet-1-overlay.png" alt="Оверлей Листа 1" />
 
-<!-- ХАРАКТЕРИСТИКИ (3x3 контейнеры, смещены вверх/влево по сетке листа) -->
+      <!-- ХАРАКТЕРИСТИКИ (3x3 плотная сетка) -->
       <!-- Ряд 1 -->
-      <div class="stat-card" style="left:3.6%;top:5.5%;">
-        <div class="stat-header"><span class="stat-label">СИЛА</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:2.6%;top:5.2%;">
+        <div class="stat-header"><span class="stat-label">СИЛА</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="str_mod" data-auto-mod="str" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="str_val" data-stat-val="str" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:13.6%;top:5.5%;">
-        <div class="stat-header"><span class="stat-label">ЛОВКОСТЬ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:12.7%;top:5.2%;">
+        <div class="stat-header"><span class="stat-label">ЛОВКОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="dex_mod" data-auto-mod="dex" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="dex_val" data-stat-val="dex" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:23.6%;top:5.5%;">
-        <div class="stat-header"><span class="stat-label">ТЕЛОСЛОЖЕНИЕ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:22.8%;top:5.2%;">
+        <div class="stat-header"><span class="stat-label stat-label--long">ТЕЛОСЛОЖЕНИЕ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="con_mod" data-auto-mod="con" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="con_val" data-stat-val="con" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
 
       <!-- Ряд 2 -->
-      <div class="stat-card" style="left:3.6%;top:16.7%;">
-        <div class="stat-header"><span class="stat-label">ИНТЕЛЛЕКТ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:2.6%;top:17.2%;">
+        <div class="stat-header"><span class="stat-label">ИНТЕЛЛЕКТ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="int_mod" data-auto-mod="int" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="int_val" data-stat-val="int" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:13.6%;top:16.7%;">
-        <div class="stat-header"><span class="stat-label">МУДРОСТЬ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:12.7%;top:17.2%;">
+        <div class="stat-header"><span class="stat-label">МУДРОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="wis_mod" data-auto-mod="wis" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="wis_val" data-stat-val="wis" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:23.6%;top:16.7%;">
-        <div class="stat-header"><span class="stat-label">ХАРИЗМА</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:22.8%;top:17.2%;">
+        <div class="stat-header"><span class="stat-label">ХАРИЗМА</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="cha_mod" data-auto-mod="cha" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="cha_val" data-stat-val="cha" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
 
       <!-- Ряд 3 -->
-      <div class="stat-card" style="left:3.6%;top:27.9%;">
-        <div class="stat-header"><span class="stat-label">ВОЛЯ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:2.6%;top:29.2%;">
+        <div class="stat-header"><span class="stat-label">ВОЛЯ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="wil_mod" data-auto-mod="wil" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="wil_val" data-stat-val="wil" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:13.6%;top:27.9%;">
-        <div class="stat-header"><span class="stat-label">ТОЧНОСТЬ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:12.7%;top:29.2%;">
+        <div class="stat-header"><span class="stat-label">ТОЧНОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="acc_mod" data-auto-mod="acc" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="acc_val" data-stat-val="acc" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
       </div>
-      <div class="stat-card" style="left:23.6%;top:27.9%;">
-        <div class="stat-header"><span class="stat-label">МЕТКОСТЬ</span><span class="stat-marks">○☆</span></div>
+      <div class="stat-card" style="left:22.8%;top:29.2%;">
+        <div class="stat-header"><span class="stat-label">МЕТКОСТЬ</span></div>
         <img src="./assets/stat-scroll.png" alt="" />
         <input class="field center big stat-mod" data-key="aim_mod" data-auto-mod="aim" placeholder="0" readonly tabindex="-1" />
         <input class="field center xs  stat-val" data-key="aim_val" data-stat-val="aim" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
