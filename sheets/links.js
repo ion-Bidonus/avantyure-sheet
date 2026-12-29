@@ -135,7 +135,8 @@ window.AvantyureLinks = {
     return {
       id: "bst_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
       name: "",
-      rank: 0
+      rank: 0,
+      desc: ""
     };
   },
 
@@ -156,7 +157,8 @@ window.AvantyureLinks = {
     return rawBoosts.map((b, i) => ({
       id: b?.id || `bst_${i}`,
       name: typeof b?.name === "string" ? b.name : "",
-      rank: this.clampRank(b?.rank)
+      rank: this.clampRank(b?.rank),
+      desc: typeof b?.desc === "string" ? b.desc : ""
     }));
   },
 
@@ -350,7 +352,17 @@ window.AvantyureLinks = {
     if (!boosts.length) return "";
     return `
       <div class="dock-mini-card__boosts">
-        ${boosts.map(b => `<span class="dock-mini-card__boost-chip">${this.escapeAttr(b.name || "Усиление")} ${this.formatRank(b.rank)}</span>`).join("")}
+        ${boosts.map(b => {
+          const descHtml = b.desc
+            ? `<div class="dock-mini-card__boost-desc">${this.escapeAttr(b.desc)}</div>`
+            : "";
+          return `
+            <div class="dock-mini-card__boost-item">
+              <div class="dock-mini-card__boost-head">${this.escapeAttr(b.name || "Усиление")} ${this.formatRank(b.rank)}</div>
+              ${descHtml}
+            </div>
+          `;
+        }).join("")}
       </div>
     `;
   },
@@ -394,8 +406,8 @@ window.AvantyureLinks = {
           <table class="dock-mini-table"><tbody>
             ${(dock.form.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
           </tbody></table>
-          ${this.renderDockBoostChips(dock.form)}
           <div class="dock-mini-card__body">${this.escapeAttr(dock.form.body || "")}</div>
+          ${this.renderDockBoostChips(dock.form)}
         </div>
       ` : `<div class="links-dock__drop-hint">Перетащите карточку формы сюда (только одна)</div>`;
 
@@ -411,12 +423,12 @@ window.AvantyureLinks = {
                 <table class="dock-mini-table"><tbody>
                   ${(ef.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
                 </tbody></table>
-                ${this.renderDockBoostChips(ef)}
                 <div class="dock-mini-card__body">${this.escapeAttr(ef.body || "")}</div>
+                ${this.renderDockBoostChips(ef)}
               </div>
             `;
           }).join("")
-        : `<div class="links-dock__drop-hint">Перетащите сюда один или несколько эффектов</div>`;
+        : `<div class="links-dock__drop-hint" style="flex:1 1 auto;">Перетащите сюда один или несколько эффектов</div>`;
 
       body.innerHTML = `
         <div class="links-dock__split">
@@ -455,10 +467,13 @@ window.AvantyureLinks = {
       }).join("");
 
       const boostsRowsHtml = boosts.map(b => `
-        <div class="com-card__boost-row">
-          <input type="text" class="com-card__boost-name" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
-          <input type="text" class="com-card__boost-rank" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
-          <button type="button" class="com-card__boost-del" data-remove-boost="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
+        <div class="com-card__boost-item">
+          <div class="com-card__boost-row">
+            <input type="text" class="com-card__boost-name" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
+            <input type="text" class="com-card__boost-rank" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
+            <button type="button" class="com-card__boost-del" data-remove-boost="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
+          </div>
+          <textarea class="com-card__boost-desc" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="desc" placeholder="Описание усиления...">${this.escapeAttr(b.desc)}</textarea>
         </div>
       `).join("");
 
@@ -469,6 +484,7 @@ window.AvantyureLinks = {
           </div>
           <input type="text" class="com-card__title" data-improv-kind="${kind}" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название" />
           <table class="com-card__table"><tbody>${rowsHtml}</tbody></table>
+          <textarea class="com-card__body" data-improv-kind="${kind}" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
           <div class="com-card__boosts">
             <div class="com-card__boosts-head">
               <span>Усиления</span>
@@ -476,7 +492,6 @@ window.AvantyureLinks = {
             </div>
             <div class="com-card__boosts-list">${boostsRowsHtml}</div>
           </div>
-          <textarea class="com-card__body" data-improv-kind="${kind}" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
           <div class="com-card__footer">
             <span>${this.escapeAttr(sourceName || "Источник")}</span>
             <span>Перетащите в слот</span>
@@ -880,7 +895,8 @@ window.AvantyureLinks = {
             boost.rank = this.clampRank(target.value);
             this.renderDock();
           } else {
-            boost.name = target.value;
+            boost[field] = target.value;
+            if (field === "desc") this.renderDock();
           }
           save();
         }
