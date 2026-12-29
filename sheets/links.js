@@ -239,41 +239,6 @@ window.AvantyureLinks = {
     return 0;
   },
 
-  collectAvailableImprov(cls, kind) {
-    const items = [];
-    const sources = Array.isArray(cls?.sources) ? cls.sources : [];
-    sources.forEach(src => {
-      const list = this.normalizeImprovList(src?.[kind], kind);
-      list.forEach(card => {
-        items.push({
-          sourceId: src.id,
-          sourceName: src.name || "Источник",
-          card
-        });
-      });
-    });
-    return items;
-  },
-
-  pickImprovFromClass(kind, label) {
-    const cls = this.getActiveClass();
-    const candidates = this.collectAvailableImprov(cls, kind);
-    if (!candidates.length) {
-      return this.createImprovCard(kind, 1);
-    }
-    if (candidates.length === 1) {
-      return this.normalizeImprovList([candidates[0].card], kind)[0];
-    }
-    const listText = candidates
-      .map((item, idx) => `${idx + 1}. ${item.card.title || label} (${item.sourceName}, ${this.formatRank(this.getImprovCardRank(item.card))})`)
-      .join("\n");
-    const answer = window.prompt(`Выберите ${label} (введите номер):\n${listText}`, "1");
-    if (answer === null) return null;
-    const num = parseInt(answer, 10);
-    const chosen = (num >= 1 && num <= candidates.length) ? candidates[num - 1].card : candidates[0].card;
-    return this.normalizeImprovList([chosen], kind)[0];
-  },
-
   escapeAttr(val) {
     return String(val ?? "")
       .replace(/&/g, "&amp;")
@@ -303,6 +268,24 @@ window.AvantyureLinks = {
     const cls = this.getActiveClass();
     if (!cls) return null;
     return (cls.sources || []).find(s => s.id === this.state.activeSourceId) || null;
+  },
+
+  getNestedReadyCard(readyCard, kind, nestedId) {
+    if (!readyCard) return null;
+    if (kind === "forms") {
+      return readyCard.form && readyCard.form.id === nestedId ? readyCard.form : null;
+    }
+    if (kind === "effects") {
+      return (readyCard.effects || []).find(ef => ef.id === nestedId) || null;
+    }
+    return null;
+  },
+
+  syncDockWithReadyCard(card) {
+    if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
+      this.state.dock.readyCard = this.normalizeReadyCard(card);
+      this.renderDock();
+    }
   },
 
   exportState() {
@@ -435,12 +418,26 @@ window.AvantyureLinks = {
 
     if (dock.mode === "ready" && dock.readyCard) {
       const c = this.normalizeReadyCard(dock.readyCard);
-      const formLine = c.form
-        ? `<div class="dock-mini-card__meta"><span>Форма: ${this.escapeAttr(c.form.title || "Форма")}</span><span>${this.formatRank(this.getImprovCardRank(c.form))}</span></div>`
-        : `<div class="dock-mini-card__meta"><span>Форма не выбрана</span><span>+0</span></div>`;
-      const effectsLines = (c.effects || []).map(ef =>
-        `<div class="dock-mini-card__meta"><span>Эффект: ${this.escapeAttr(ef.title || "Эффект")}</span><span>${this.formatRank(this.getImprovCardRank(ef))}</span></div>`
-      ).join("");
+      const formHtml = c.form ? `
+        <div class="dock-mini-card">
+          <div class="dock-mini-card__top">
+            <span>Форма: ${this.escapeAttr(c.form.title || "Форма")} (${this.formatRank(this.getImprovCardRank(c.form))})</span>
+          </div>
+          <div class="dock-mini-card__body">${this.escapeAttr(c.form.body || "")}</div>
+          ${this.renderDockBoostChips(c.form)}
+        </div>
+      ` : `<div class="links-dock__drop-hint">Форма не добавлена</div>`;
+
+      const effectsHtml = (c.effects || []).map(ef => `
+        <div class="dock-mini-card">
+          <div class="dock-mini-card__top">
+            <span>Эффект: ${this.escapeAttr(ef.title || "Эффект")} (${this.formatRank(this.getImprovCardRank(ef))})</span>
+          </div>
+          <div class="dock-mini-card__body">${this.escapeAttr(ef.body || "")}</div>
+          ${this.renderDockBoostChips(ef)}
+        </div>
+      `).join("");
+
       body.innerHTML = `
         <div class="dock-mini-card">
           <div class="dock-mini-card__top">
@@ -448,8 +445,10 @@ window.AvantyureLinks = {
             <button type="button" class="prof-del-btn" id="btnDockClearReady" title="Убрать">×</button>
           </div>
           <div class="dock-mini-card__body">${this.escapeAttr(c.desc || "")}</div>
-          ${formLine}
-          ${effectsLines}
+          <div class="links-dock__split">
+            ${formHtml}
+            ${effectsHtml}
+          </div>
         </div>
       `;
       return;
@@ -506,6 +505,52 @@ window.AvantyureLinks = {
     }
 
     body.innerHTML = `<div class="links-dock__drop-hint">Перетащите сюда готовую связку, форму или эффекты для использования.</div>`;
+  },
+
+  renderNestedReadyCard(readyCardId, card, kind, removeAttr) {
+    const rows = Array.isArray(card.rows) ? card.rows : [["", ""], ["", ""], ["", ""]];
+    const boosts = this.normalizeBoosts(card.boosts);
+    const cardRank = this.getImprovCardRank(card);
+
+    const rowsHtml = [0, 1, 2].map(r => {
+      const pair = Array.isArray(rows[r]) ? rows[r] : ["", ""];
+      return `
+        <tr>
+          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="0" value="${this.escapeAttr(pair[0] ?? "")}" /></td>
+          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="1" value="${this.escapeAttr(pair[1] ?? "")}" /></td>
+        </tr>
+      `;
+    }).join("");
+
+    const boostsHtml = boosts.map(b => `
+      <div class="com-card__boost-item">
+        <div class="com-card__boost-row">
+          <input type="text" class="com-card__boost-name" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
+          <input type="text" class="com-card__boost-rank" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
+          <button type="button" class="com-card__boost-del" data-ready-remove-boost="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
+        </div>
+        <textarea class="com-card__boost-desc" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="desc" placeholder="Описание усиления...">${this.escapeAttr(b.desc)}</textarea>
+      </div>
+    `).join("");
+
+    return `
+      <div class="ready-nested-card">
+        <div class="ready-nested-card__bar">
+          <span>${kind === "forms" ? "Форма" : "Эффект"} · ${this.formatRank(cardRank)}</span>
+          <button type="button" class="prof-del-btn" ${removeAttr} title="Удалить">×</button>
+        </div>
+        <input type="text" class="com-card__title" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="title" value="${this.escapeAttr(card.title)}" placeholder="Название" />
+        <table class="com-card__table"><tbody>${rowsHtml}</tbody></table>
+        <textarea class="com-card__body ready-nested-card__body" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="body" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
+        <div class="com-card__boosts">
+          <div class="com-card__boosts-head">
+            <span>Усиления</span>
+            <button type="button" class="com-card__boost-add" data-ready-add-boost="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" title="Добавить усиление">+</button>
+          </div>
+          <div class="com-card__boosts-list">${boostsHtml}</div>
+        </div>
+      </div>
+    `;
   },
 
   renderImprovCards(list, kind, sourceName, emptyText) {
@@ -606,27 +651,16 @@ window.AvantyureLinks = {
             const totalRank = this.getReadyCardRank(card);
 
             const formHtml = card.form
-              ? `
-                <div class="ready-slot-card">
-                  <div class="ready-slot-card__head">
-                    <span>${this.escapeAttr(card.form.title || "Форма")} (${this.formatRank(this.getImprovCardRank(card.form))})</span>
-                    <button type="button" class="prof-del-btn" data-ready-clear-form="${this.escapeAttr(card.id)}" title="Убрать форму">×</button>
-                  </div>
-                  <div class="ready-slot-card__sub">${this.escapeAttr(card.form.body || "")}</div>
-                </div>
-              `
-              : `<div class="ready-slot-empty">Форма не выбрана</div>`;
+              ? this.renderNestedReadyCard(card.id, card.form, "forms", `data-ready-clear-form="${this.escapeAttr(card.id)}"`)
+              : `<div class="ready-slot-empty">Форма не добавлена</div>`;
 
             const effectsHtml = card.effects.length
-              ? card.effects.map(ef => `
-                  <div class="ready-slot-card">
-                    <div class="ready-slot-card__head">
-                      <span>${this.escapeAttr(ef.title || "Эффект")} (${this.formatRank(this.getImprovCardRank(ef))})</span>
-                      <button type="button" class="prof-del-btn" data-ready-remove-effect="${this.escapeAttr(card.id)}" data-effect-id="${this.escapeAttr(ef.id)}" title="Убрать эффект">×</button>
-                    </div>
-                    <div class="ready-slot-card__sub">${this.escapeAttr(ef.body || "")}</div>
-                  </div>
-                `).join("")
+              ? card.effects.map(ef => this.renderNestedReadyCard(
+                  card.id,
+                  ef,
+                  "effects",
+                  `data-ready-remove-effect="${this.escapeAttr(card.id)}" data-effect-id="${this.escapeAttr(ef.id)}"`
+                )).join("")
               : `<div class="ready-slot-empty">Эффекты не добавлены</div>`;
 
             return `
@@ -639,14 +673,14 @@ window.AvantyureLinks = {
                 <div class="ready-slot-box">
                   <div class="ready-slot-box__head">
                     <span>Форма (1 макс.)</span>
-                    <button type="button" class="com-card__boost-add" data-ready-pick-form="${this.escapeAttr(card.id)}" title="Выбрать форму">+</button>
+                    <button type="button" class="com-card__boost-add" data-ready-pick-form="${this.escapeAttr(card.id)}" title="Создать форму">+</button>
                   </div>
                   ${formHtml}
                 </div>
                 <div class="ready-slot-box">
                   <div class="ready-slot-box__head">
                     <span>Эффекты (${card.effects.length})</span>
-                    <button type="button" class="com-card__boost-add" data-ready-add-effect="${this.escapeAttr(card.id)}" title="Добавить эффект">+</button>
+                    <button type="button" class="com-card__boost-add" data-ready-add-effect="${this.escapeAttr(card.id)}" title="Создать эффект">+</button>
                   </div>
                   <div class="ready-slot-list">${effectsHtml}</div>
                 </div>
@@ -777,7 +811,7 @@ window.AvantyureLinks = {
 
     document.addEventListener("dragstart", (e) => {
       const card = e.target.closest(".com-card[data-drag-type][data-card-id]");
-      if (!card || e.target.matches("input, textarea, button")) return;
+      if (!card || e.target.matches("input, textarea, button, select")) return;
       const src = this.getActiveSource();
       if (!src) return;
       const payload = {
@@ -871,6 +905,22 @@ window.AvantyureLinks = {
         if (src) { src.resourceKey = target.value; this.syncResourceWidgets(); this.renderView(); save(); }
         return;
       }
+      if (target.matches("[data-ready-boost-kind][data-boost-field='rank']")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const nested = this.getNestedReadyCard(readyCard, target.dataset.readyBoostKind, target.dataset.nestedId);
+        const boost = nested && (nested.boosts || []).find(b => b.id === target.dataset.boostId);
+        if (boost) {
+          boost.rank = this.clampRank(target.value);
+          target.value = this.formatRank(boost.rank);
+          this.renderSourceOverlay();
+          this.syncDockWithReadyCard(readyCard);
+          save();
+        }
+        return;
+      }
       if (target.matches("[data-boost-kind][data-boost-field='rank']")) {
         const src = this.getActiveSource();
         const kind = target.dataset.boostKind;
@@ -959,12 +1009,46 @@ window.AvantyureLinks = {
         const card = src.cards.find(c => c.id === target.dataset.cardId);
         if (card) {
           card[target.dataset.readyField] = target.value;
-          if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
-            this.state.dock.readyCard = this.normalizeReadyCard(card);
-            this.renderDock();
-          }
+          this.syncDockWithReadyCard(card);
           save();
         }
+        return;
+      }
+      if (target.matches("[data-ready-nested-kind]")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const nested = this.getNestedReadyCard(readyCard, target.dataset.readyNestedKind, target.dataset.nestedId);
+        if (!nested) return;
+        if (target.dataset.nestedField) {
+          nested[target.dataset.nestedField] = target.value;
+        } else if (target.dataset.row !== undefined && target.dataset.col !== undefined) {
+          const r = Number(target.dataset.row);
+          const col = Number(target.dataset.col);
+          nested.rows[r][col] = target.value;
+        }
+        this.syncDockWithReadyCard(readyCard);
+        save();
+        return;
+      }
+      if (target.matches("[data-ready-boost-kind][data-boost-field]")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const nested = this.getNestedReadyCard(readyCard, target.dataset.readyBoostKind, target.dataset.nestedId);
+        const boost = nested && (nested.boosts || []).find(b => b.id === target.dataset.boostId);
+        if (!boost) return;
+        const field = target.dataset.boostField;
+        if (field === "rank") {
+          boost.rank = this.clampRank(target.value);
+          this.syncDockWithReadyCard(readyCard);
+        } else {
+          boost[field] = target.value;
+          if (field === "desc") this.syncDockWithReadyCard(readyCard);
+        }
+        save();
         return;
       }
       if (target.matches("[data-improv-kind][data-card-field]")) {
@@ -1016,14 +1100,9 @@ window.AvantyureLinks = {
         src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
         const card = src.cards.find(c => c.id === pickFormBtn.dataset.readyPickForm);
         if (!card) return;
-        const picked = this.pickImprovFromClass("forms", "форму");
-        if (!picked) return;
-        picked.id = "rdy_frm_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-        card.form = picked;
-        if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
-          this.state.dock.readyCard = this.normalizeReadyCard(card);
-        }
-        this.renderSourceOverlay(); this.renderView(); save(); status("Форма добавлена в связку");
+        card.form = this.createImprovCard("forms", 1);
+        this.syncDockWithReadyCard(card);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Создана форма внутри связки");
         return;
       }
       const addEffectBtn = e.target.closest("[data-ready-add-effect]");
@@ -1034,14 +1113,9 @@ window.AvantyureLinks = {
         src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
         const card = src.cards.find(c => c.id === addEffectBtn.dataset.readyAddEffect);
         if (!card) return;
-        const picked = this.pickImprovFromClass("effects", "эффект");
-        if (!picked) return;
-        picked.id = "rdy_eff_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-        card.effects.push(picked);
-        if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
-          this.state.dock.readyCard = this.normalizeReadyCard(card);
-        }
-        this.renderSourceOverlay(); this.renderView(); save(); status("Эффект добавлен в связку");
+        card.effects.push(this.createImprovCard("effects", card.effects.length + 1));
+        this.syncDockWithReadyCard(card);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Создан эффект внутри связки");
         return;
       }
       const clearFormBtn = e.target.closest("[data-ready-clear-form]");
@@ -1053,10 +1127,8 @@ window.AvantyureLinks = {
         const card = src.cards.find(c => c.id === clearFormBtn.dataset.readyClearForm);
         if (!card) return;
         card.form = null;
-        if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
-          this.state.dock.readyCard = this.normalizeReadyCard(card);
-        }
-        this.renderSourceOverlay(); this.renderView(); save(); status("Форма убрана");
+        this.syncDockWithReadyCard(card);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Форма удалена");
         return;
       }
       const remReadyEffectBtn = e.target.closest("[data-ready-remove-effect]");
@@ -1068,10 +1140,37 @@ window.AvantyureLinks = {
         const card = src.cards.find(c => c.id === remReadyEffectBtn.dataset.readyRemoveEffect);
         if (!card) return;
         card.effects = card.effects.filter(ef => ef.id !== remReadyEffectBtn.dataset.effectId);
-        if (this.state.dock.mode === "ready" && this.state.dock.readyCard?.id === card.id) {
-          this.state.dock.readyCard = this.normalizeReadyCard(card);
-        }
-        this.renderSourceOverlay(); this.renderView(); save(); status("Эффект убран");
+        this.syncDockWithReadyCard(card);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Эффект удалён");
+        return;
+      }
+      const addReadyBoostBtn = e.target.closest("[data-ready-add-boost]");
+      if (addReadyBoostBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+        const readyCard = src.cards.find(c => c.id === addReadyBoostBtn.dataset.readyCardId);
+        const nested = this.getNestedReadyCard(readyCard, addReadyBoostBtn.dataset.readyAddBoost, addReadyBoostBtn.dataset.nestedId);
+        if (!nested) return;
+        nested.boosts = this.normalizeBoosts(nested.boosts);
+        nested.boosts.push(this.createBoostItem());
+        this.syncDockWithReadyCard(readyCard);
+        this.renderSourceOverlay(); save(); status("Добавлено усиление");
+        return;
+      }
+      const remReadyBoostBtn = e.target.closest("[data-ready-remove-boost]");
+      if (remReadyBoostBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+        const readyCard = src.cards.find(c => c.id === remReadyBoostBtn.dataset.readyCardId);
+        const nested = this.getNestedReadyCard(readyCard, remReadyBoostBtn.dataset.readyRemoveBoost, remReadyBoostBtn.dataset.nestedId);
+        if (!nested) return;
+        nested.boosts = (nested.boosts || []).filter(b => b.id !== remReadyBoostBtn.dataset.boostId);
+        this.syncDockWithReadyCard(readyCard);
+        this.renderSourceOverlay(); save(); status("Усиление удалено");
         return;
       }
       const addBoostBtn = e.target.closest("[data-add-boost]");
