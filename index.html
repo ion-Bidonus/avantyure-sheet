@@ -209,9 +209,9 @@
     }
     .stat-top {
       position: absolute;
-      top: 25.5%;
+      top: 16.5%;
       left: 20%;
-      right: 40%;
+      right: 17%;
       z-index: 4;
       display: flex;
       align-items: center;
@@ -230,21 +230,21 @@
     .stat-label--long { font-size: 5.8px; letter-spacing: -0.04em; }
     .stat-card .stat-mod {
       position: absolute;
-      top: 10%;
+      top: 41%;
       left: 50%;
       transform: translate(-50%, -50%);
       width: 72%;
-      font-size: 30px;
+      font-size: 33px;
       font-weight: 900;
       line-height: 1;
     }
     .stat-card .stat-val {
       position: absolute;
-      bottom: 14.5%;
-      left: 40%;
+      bottom: 18.5%;
+      left: 50%;
       transform: translateX(-50%);
       width: 26%;
-      height: 15%;
+      height: 20%;
       font-size: 11px;
       font-weight: 800;
       line-height: 1;
@@ -1137,3 +1137,5 @@
 </body>
 </html>
 ```[cite: 12]
+
+Если у «ТЕЛОСЛОЖЕНИЯ» или «ПРОНИЦАТЕЛЬНОСТИ» кружок всё ещё слишком вплотную к тексту, чуть уменьши `gap` у `.stat-top` (например, до `2px`) или `font-size` у `.stat-label--long`.
