@@ -985,7 +985,7 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   inset: 0;
   z-index: 9800;
   background: rgba(15, 11, 8, 0.72);
-  padding: 24px 16px;
+  padding: 24px 16px 140px;
   overflow-y: auto;
   align-items: flex-start;
   justify-content: center;
@@ -1162,6 +1162,12 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   border-color: #2458a6;
   box-shadow: 0 28px 60px rgba(0,0,0,.62), 0 0 0 2px rgba(200,155,84,.85);
 }
+.com-card[draggable="true"] {
+  cursor: grab;
+}
+.com-card[draggable="true"]:active {
+  cursor: grabbing;
+}
 .com-card__ribbon {
   display: flex;
   align-items: center;
@@ -1280,6 +1286,151 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   opacity: .78;
 }
 
+/* Нижний сворачиваемый слот использования (только на вкладке «Связки») */
+.links-dock {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 9900;
+  width: min(980px, calc(100vw - 24px));
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+.links-dock.is-visible {
+  display: block;
+}
+.links-dock__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #3a3129;
+  border-bottom: 1px solid rgba(200, 155, 84, 0.35);
+}
+.links-dock__toggle {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.links-dock__toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.links-dock__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.links-dock__body {
+  padding: 10px 12px 12px;
+  max-height: 44vh;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 248, 232, 0.35), rgba(75, 54, 34, 0.25)),
+    var(--paper);
+  color: var(--field-ink);
+}
+.links-dock.is-collapsed .links-dock__body {
+  display: none;
+}
+.links-dock.is-dragover {
+  outline: 3px dashed #2458a6;
+  outline-offset: 2px;
+}
+.links-dock__drop-hint {
+  border: 1.5px dashed rgba(58, 49, 40, 0.55);
+  border-radius: 6px;
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--underlay);
+}
+.links-dock__split {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.links-dock__section {
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  background: rgba(255, 250, 238, 0.32);
+}
+.links-dock__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.links-dock__effects-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+.dock-mini-card {
+  position: relative;
+  min-width: 210px;
+  max-width: 320px;
+  flex: 1 1 220px;
+  background: #f6efe0;
+  color: #19120c;
+  border: 2px solid #2b221a;
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+.dock-mini-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1.5px solid #2b221a;
+  padding-bottom: 3px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.dock-mini-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #1f3c6b;
+}
+.dock-mini-card__body {
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+.dock-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  background: rgba(255, 252, 245, 0.75);
+}
+.dock-mini-table td {
+  border: 1px solid rgba(43, 34, 26, 0.45);
+  padding: 2px 5px;
+  font-weight: 700;
+}
+
 .status { font-size: 12px; opacity: .9; margin-left: auto; }
 @media (max-width: 980px) {
   .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1287,7 +1438,7 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   .improv-columns { grid-template-columns: 1fr; }
 }
 @media print {
-  .toolbar, .ox-drawer, .source-overlay { display: none; }
+  .toolbar, .ox-drawer, .source-overlay, .links-dock { display: none; }
   body, .stage { background: #fff; padding: 0; }
   .sheet { display: block !important; box-shadow: none; width: 100%; border: none; }
 }
