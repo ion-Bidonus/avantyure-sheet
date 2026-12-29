@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Avantyure — Лист персонажа (чистая база v21)</title>
+  <title>Avantyure — Лист персонажа (чистая база v22)</title>
   <style>
     :root {
       --bg: #1b1714;
@@ -14,7 +14,7 @@
       --paper-dark: #c5ad84;
       --line: #3a3128;
       --field-ink: #19120c;
-      --underlay: rgba(255, 250, 238, 0.46);
+      --underlay: rgba(255, 250, 238, 0.44);
       --skill-blue: #2458a6;
     }
     * { box-sizing: border-box; }
@@ -147,7 +147,7 @@
     }
     .sheet.is-active { display: block; }
 
-    /* Каркас Листа 1 с нуля (3 колонки) */
+    /* Каркас Листа 1 (3 колонки) */
     .sheet1-grid {
       display: grid;
       grid-template-columns: 31.5% 33.5% 33.5%;
@@ -162,13 +162,10 @@
     }
     .box {
       position: relative;
-      border: 1.5px solid var(--line);
+      border: 1.8px solid var(--line);
       border-radius: 4px;
       padding: 14px 8px 8px;
       background: transparent;
-    }
-    .box--underlay {
-      background: var(--underlay);
     }
     .box-title {
       position: absolute;
@@ -177,13 +174,14 @@
       transform: translateX(-50%);
       padding: 0 8px;
       background: var(--paper-dark);
-      border: 1px solid var(--line);
+      border: 1.2px solid var(--line);
       border-radius: 3px;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
+      z-index: 4;
     }
 
     /* Характеристики 3x3 */
@@ -194,53 +192,64 @@
     }
     .stat-card {
       position: relative;
-      aspect-ratio: 1 / 1.24;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 6px 4px 4px;
+      aspect-ratio: 1 / 1.28;
+      border: 1.2px solid rgba(58,49,40,0.45);
+      border-radius: 4px;
+      background: transparent;
+      overflow: hidden;
     }
     .stat-card .bg-scroll {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: 14% 3% 4%;
+      width: 94%;
+      height: 82%;
       object-fit: contain;
       mix-blend-mode: multiply;
       pointer-events: none;
       z-index: 1;
     }
-    .stat-label {
+    .stat-top {
       position: relative;
-      z-index: 3;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      margin-top: 8px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 3px 5px 2px;
+      border-bottom: 1px solid rgba(58,49,40,0.35);
+      background: rgba(255,250,238,0.22);
     }
-    .stat-label--long { font-size: 7.2px; letter-spacing: -0.04em; }
+    .stat-label {
+      font-size: 8.2px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-label--long { font-size: 6.7px; letter-spacing: -0.04em; }
     .stat-card .stat-mod {
       position: absolute;
-      top: 46%;
+      top: 47%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 68%;
-      font-size: 24px;
-      font-weight: 800;
+      width: 72%;
+      font-size: 27px;
+      font-weight: 900;
       line-height: 1;
     }
     .stat-card .stat-val {
       position: absolute;
-      bottom: 8.5%;
+      bottom: 6.5%;
       left: 50%;
-      transform: translate(-50%, 0);
-      width: 34%;
-      height: 17%;
-      font-size: 10.5px;
+      transform: translateX(-50%);
+      width: 28%;
+      height: 16.5%;
+      font-size: 11px;
       font-weight: 800;
       line-height: 1;
       padding: 0;
+      border-radius: 999px;
     }
 
     /* Навыки 3x10 (с подложкой) */
@@ -251,6 +260,7 @@
       grid-template-rows: repeat(10, 1fr);
       gap: 3px 6px;
       background: var(--underlay);
+      border: 1.2px solid rgba(58,49,40,0.5);
       border-radius: 3px;
       padding: 5px;
     }
@@ -273,7 +283,7 @@
       font-size: 7px;
       letter-spacing: -0.03em;
     }
-    .skill-toggle {
+    .prof-toggle {
       flex: 0 0 auto;
       width: 13px;
       height: 13px;
@@ -287,9 +297,9 @@
       justify-content: center;
       cursor: pointer;
     }
-    .skill-toggle svg { width: 100%; height: 100%; display: block; }
+    .prof-toggle svg { width: 100%; height: 100%; display: block; }
 
-    /* Прочие владения и языки (с подложкой) */
+    /* Прочие владения и языки (без внешней белой заливки, но с рамками и подложкой полей) */
     .prof-split {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -299,14 +309,21 @@
     /* Шапка центральной колонки */
     .top-meta {
       display: grid;
-      grid-template-columns: 64px 1fr 64px;
+      grid-template-columns: 82px 1fr 72px;
       gap: 6px;
-      align-items: center;
+      align-items: start;
       margin-bottom: 8px;
+    }
+    .badge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
     }
     .badge-slot {
       position: relative;
-      height: 62px;
+      width: 68px;
+      height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -321,6 +338,13 @@
       pointer-events: none;
       z-index: 1;
     }
+    .badge-caption {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+      line-height: 1.1;
+    }
     .brand-mark {
       text-align: center;
       font-weight: 900;
@@ -328,6 +352,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       line-height: 1;
+      padding-top: 14px;
     }
     .identity-grid {
       display: grid;
@@ -337,11 +362,11 @@
     }
     .identity-name { grid-column: 1 / -1; }
 
-    /* Линии под слова (без коробок и белых подложек) */
+    /* Линии под слова */
     .field-line {
       background: transparent !important;
       border: none !important;
-      border-bottom: 1.4px solid var(--line) !important;
+      border-bottom: 1.5px solid var(--line) !important;
       border-radius: 0 !important;
       padding: 2px 4px 1px;
     }
@@ -350,7 +375,7 @@
       border-bottom-color: var(--skill-blue) !important;
     }
 
-    /* Защита (без белых подложек) */
+    /* Защита */
     .defense-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -361,6 +386,8 @@
     .def-slot {
       position: relative;
       height: 76px;
+      border: 1.2px solid rgba(58,49,40,0.55);
+      border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -381,13 +408,41 @@
       gap: 8px;
     }
 
-    /* Здоровье, рассудок, кости, решимость (без белых подложек) */
-    .vitals-grid {
+    /* Здоровье и рассудок — раздельные заголовки и рамки как на 3 скрине */
+    .vitals-split {
       display: grid;
-      grid-template-columns: 60px 1fr 1fr 60px;
+      grid-template-columns: 1fr 1fr;
+      border: 1.8px solid var(--line);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .vital-half {
+      padding: 12px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vital-half + .vital-half {
+      border-left: 1.8px solid var(--line);
+    }
+    .vital-half-title {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border-bottom: 1.4px solid var(--line);
+      padding-bottom: 3px;
+      margin-top: -8px;
+    }
+    .vital-inner {
+      display: grid;
+      grid-template-columns: 56px 1fr;
       gap: 6px;
       align-items: center;
-      margin-bottom: 8px;
+    }
+    .vital-inner--flip {
+      grid-template-columns: 1fr 56px;
     }
     .dice-col {
       display: flex;
@@ -397,6 +452,8 @@
     .dice-item {
       position: relative;
       height: 30px;
+      border: 1px solid rgba(58,49,40,0.55);
+      border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -415,7 +472,9 @@
     }
     .vital-frame {
       position: relative;
-      height: 136px;
+      height: 132px;
+      border: 1px solid rgba(58,49,40,0.55);
+      border-radius: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -447,8 +506,27 @@
       gap: 8px;
     }
 
-    /* Правая колонка */
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    /* Правая колонка: раздельные фреймы перемещения и чувств */
+    .split-frames {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sub-frame {
+      border: 1.4px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 6px;
+      background: transparent;
+    }
+    .sub-frame-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(58,49,40,0.45);
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+    }
     .atk-table {
       display: grid;
       grid-template-columns: 1.4fr 0.6fr 0.85fr 1.15fr;
@@ -478,7 +556,7 @@
     .res-slot {
       position: relative;
       height: 76px;
-      border: 1px solid rgba(58,49,40,0.55);
+      border: 1.3px solid var(--line);
       border-radius: 4px;
       padding: 4px;
       display: flex;
@@ -493,7 +571,7 @@
       height: 100%;
       object-fit: fill;
       mix-blend-mode: multiply;
-      opacity: 0.28;
+      opacity: 0.25;
       pointer-events: none;
       z-index: 1;
     }
@@ -514,11 +592,11 @@
     }
     .field--underlay {
       background: var(--underlay);
-      border: 1px solid rgba(58,49,40,0.35);
+      border: 1px solid rgba(58,49,40,0.45);
     }
     .field.center { text-align: center; }
-    .field.big { font-size: 18px; }
-    .field.med { font-size: 14px; }
+    .field.big { font-size: 19px; }
+    .field.med { font-size: 15px; }
     .field.sm { font-size: 11px; }
     .field.xs { font-size: 10px; padding: 2px 3px; }
     .field[readonly] { cursor: default; }
@@ -526,9 +604,10 @@
     .field-line:focus { background: transparent !important; }
     .sep { position: relative; z-index: 3; font-weight: 800; pointer-events: none; }
 
-    .show-boxes .box--underlay .field--underlay,
-    .show-boxes .skills-grid {
-      outline: 1px dashed rgba(36, 88, 166, 0.45);
+    .show-boxes .box,
+    .show-boxes .sub-frame,
+    .show-boxes .res-slot {
+      outline: 1px dashed rgba(36, 88, 166, 0.35);
     }
 
     /* Лист 2 */
@@ -556,7 +635,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v21 · Линии, подложки и свитки</span>
+    <span id="statusText" class="status">v22 · Рамки, владения характеристик и сплит ОЗ/Рассудок</span>
   </div>
 
   <div class="stage">
@@ -575,7 +654,7 @@
       </div>
     </aside>
 
-    <!-- Лист 1 (чистая база v21) -->
+    <!-- Лист 1 (чистая база v22) -->
     <div id="sheet1" class="sheet is-active show-boxes">
       <div class="sheet1-grid">
         <!-- Колонка 1 -->
@@ -585,12 +664,12 @@
             <div class="stats-grid" id="statsGrid"></div>
           </section>
 
-          <section class="box box--underlay">
+          <section class="box">
             <span class="box-title">Навыки</span>
             <div id="skillsGrid" class="skills-grid"></div>
           </section>
 
-          <section class="box box--underlay">
+          <section class="box">
             <span class="box-title">Прочие владения</span>
             <div class="prof-split">
               <textarea class="field field--underlay sm" data-key="prof_armor_weapons" placeholder="Доспехи и оружие" style="height:110px;"></textarea>
@@ -606,14 +685,20 @@
         <div class="col-stack">
           <section class="box">
             <div class="top-meta">
-              <div class="badge-slot">
-                <img src="./assets/prof-wheel.png" alt="" />
-                <input class="field center med" data-key="profBonus" placeholder="+3" style="width:44px;" />
+              <div class="badge-wrap">
+                <div class="badge-slot">
+                  <img src="./assets/prof-wheel.png" alt="" />
+                  <input class="field center med" data-key="profBonus" placeholder="+3" style="width:48px;font-size:17px;" />
+                </div>
+                <div class="badge-caption">Бонус мастерства</div>
               </div>
               <div class="brand-mark">Avantyure</div>
-              <div class="badge-slot">
-                <img src="./assets/xp-frame.png" alt="" />
-                <input class="field center big" data-key="level" placeholder="1" style="width:44px;" />
+              <div class="badge-wrap">
+                <div class="badge-slot">
+                  <img src="./assets/xp-frame.png" alt="" />
+                  <input class="field center big" data-key="level" placeholder="1" style="width:46px;" />
+                </div>
+                <div class="badge-caption">Уровень</div>
               </div>
             </div>
             <div class="identity-grid">
@@ -649,35 +734,42 @@
             </div>
           </section>
 
-          <section class="box">
-            <span class="box-title">Здоровье и рассудок</span>
-            <div class="vitals-grid">
-              <div class="dice-col">
-                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="hp_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d12_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="hp_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d10_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="hp_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d8_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="hp_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d6_max" placeholder="1" style="width:20px;" /></div>
+          <section class="box" style="padding-top:10px;">
+            <div class="vitals-split">
+              <div class="vital-half">
+                <div class="vital-half-title">Здоровье</div>
+                <div class="vital-inner">
+                  <div class="dice-col">
+                    <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="hp_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d12_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="hp_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d10_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="hp_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d8_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="hp_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d6_max" placeholder="1" style="width:20px;" /></div>
+                  </div>
+                  <div class="vital-frame">
+                    <img src="./assets/heart-frame.png" alt="" />
+                    <input class="field center med" data-key="hp_cur" placeholder="66" style="width:42px;" />
+                    <span class="sep">/</span>
+                    <input class="field center med" data-key="hp_max" placeholder="67" style="width:42px;" />
+                  </div>
+                </div>
               </div>
 
-              <div class="vital-frame">
-                <img src="./assets/heart-frame.png" alt="" />
-                <input class="field center med" data-key="hp_cur" placeholder="66" style="width:42px;" />
-                <span class="sep">/</span>
-                <input class="field center med" data-key="hp_max" placeholder="67" style="width:42px;" />
-              </div>
-
-              <div class="vital-frame">
-                <img src="./assets/sanity-frame.png" alt="" />
-                <input class="field center med" data-key="sanity_cur" placeholder="66" style="width:42px;" />
-                <span class="sep">/</span>
-                <input class="field center med" data-key="sanity_max" placeholder="67" style="width:42px;" />
-              </div>
-
-              <div class="dice-col">
-                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="san_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d12_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="san_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d10_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="san_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d8_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="san_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d6_max" placeholder="1" style="width:20px;" /></div>
+              <div class="vital-half">
+                <div class="vital-half-title">Рассудок</div>
+                <div class="vital-inner vital-inner--flip">
+                  <div class="vital-frame">
+                    <img src="./assets/sanity-frame.png" alt="" />
+                    <input class="field center med" data-key="sanity_cur" placeholder="66" style="width:42px;" />
+                    <span class="sep">/</span>
+                    <input class="field center med" data-key="sanity_max" placeholder="67" style="width:42px;" />
+                  </div>
+                  <div class="dice-col">
+                    <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="san_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d12_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="san_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d10_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="san_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d8_max" placeholder="1" style="width:20px;" /></div>
+                    <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="san_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d6_max" placeholder="1" style="width:20px;" /></div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -687,9 +779,9 @@
             </div>
 
             <div class="tri-grid">
-              <textarea class="field field-line sm" data-key="vulnerabilities" placeholder="Уязвимости" style="height:82px;"></textarea>
-              <textarea class="field field-line sm" data-key="resistances" placeholder="Сопротивления" style="height:82px;"></textarea>
-              <textarea class="field field-line sm" data-key="immunities" placeholder="Иммунитеты" style="height:82px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="vulnerabilities" placeholder="Уязвимости" style="height:82px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="resistances" placeholder="Сопротивления" style="height:82px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="immunities" placeholder="Иммунитеты" style="height:82px;"></textarea>
             </div>
           </section>
         </div>
@@ -698,13 +790,19 @@
         <div class="col-stack">
           <section class="box">
             <span class="box-title">Перемещение и чувства</span>
-            <div class="two-col">
-              <textarea class="field field-line sm" data-key="speed" placeholder="Ходьба: 30" style="height:78px;"></textarea>
-              <textarea class="field field-line sm" data-key="senses" placeholder="Зрение, интуиция" style="height:78px;"></textarea>
+            <div class="split-frames">
+              <div class="sub-frame">
+                <div class="sub-frame-title">Перемещение</div>
+                <textarea class="field sm" data-key="speed" placeholder="Ходьба: 30" style="height:68px;"></textarea>
+              </div>
+              <div class="sub-frame">
+                <div class="sub-frame-title">Чувства</div>
+                <textarea class="field sm" data-key="senses" placeholder="Зрение, интуиция" style="height:68px;"></textarea>
+              </div>
             </div>
           </section>
 
-          <section class="box box--underlay">
+          <section class="box">
             <span class="box-title">Атаки и эффекты</span>
             <div class="atk-table" id="attacksGrid">
               <div>Название</div><div class="center">Бонус</div><div class="center">Урон</div><div>Свойства</div>
@@ -717,7 +815,7 @@
               <img src="./assets/concentration-icon.png" alt="" />
               <span>Концентрация</span>
             </div>
-            <textarea class="field field-line sm" data-key="conditions" placeholder="Состояния..." style="height:105px;"></textarea>
+            <textarea class="field field--underlay sm" data-key="conditions" placeholder="Состояния..." style="height:105px;"></textarea>
           </section>
 
           <section class="box">
@@ -731,16 +829,16 @@
     <!-- Лист 2 -->
     <div id="sheet2" class="sheet show-boxes">
       <div class="sheet2-grid">
-        <section class="box box--underlay">
+        <section class="box">
           <span class="box-title">Снаряжение / Багаж</span>
           <textarea class="field field--underlay" data-key="backpack" placeholder="Снаряжение / Багаж" style="height:480px;"></textarea>
         </section>
-        <section class="box box--underlay">
+        <section class="box">
           <span class="box-title">Внешность и личность</span>
           <textarea class="field field--underlay" data-key="appearance" placeholder="Внешность" style="height:260px;margin-bottom:10px;"></textarea>
           <textarea class="field field--underlay" data-key="personality" placeholder="Личность и религия" style="height:210px;"></textarea>
         </section>
-        <section class="box box--underlay">
+        <section class="box">
           <span class="box-title">Эффекты и способности</span>
           <textarea class="field field--underlay" data-key="features" placeholder="Эффекты и способности" style="height:480px;"></textarea>
         </section>
@@ -790,21 +888,24 @@
       { key: "sk_persuasion", label: "УБЕЖДЕНИЕ" }
     ];
 
-    const SKILL_SVGS = {
+    const PROF_SVGS = {
       0: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#19120c" stroke-width="2.1"/></svg>`,
       1: `<svg viewBox="0 0 24 24"><path d="M12 2.8 A9.2 9.2 0 0 0 12 21.2 Z" fill="#2458a6"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="#19120c" stroke-width="2.1"/></svg>`,
       2: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="#2458a6" stroke="#19120c" stroke-width="2.1"/></svg>`,
       3: `<svg viewBox="0 0 24 24"><path d="M12 2.2 L14.95 8.55 L21.9 9.4 L16.75 14.2 L18.1 21.1 L12 17.75 L5.9 21.1 L7.25 14.2 L2.1 9.4 L9.05 8.55 Z" fill="#2458a6" stroke="#19120c" stroke-width="1.8" stroke-linejoin="round"/></svg>`
     };
-    const SKILL_TITLES = { 0: "Нет владения", 1: "Половина владения", 2: "Владение", 3: "Мастерство" };
+    const PROF_TITLES = { 0: "Нет владения", 1: "Половина владения", 2: "Владение", 3: "Мастерство" };
 
     function renderStats() {
       const el = document.getElementById("statsGrid");
       if (!el) return;
       el.innerHTML = STATS_META.map(s => `
         <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label ${s.long ? "stat-label--long" : ""}" title="${s.label}">${s.label}</span>
+            <button type="button" class="prof-toggle" data-prof-key="stat_${s.key}" data-prof-state="0" aria-label="${s.label}" title="${s.label}: Нет владения">${PROF_SVGS[0]}</button>
+          </div>
           <img class="bg-scroll" src="./assets/stat-scroll.png" alt="" />
-          <span class="stat-label ${s.long ? "stat-label--long" : ""}">${s.label}</span>
           <input class="field center stat-mod" data-key="${s.key}_mod" data-auto-mod="${s.key}" placeholder="0" readonly tabindex="-1" />
           <input class="field center stat-val" data-key="${s.key}_val" data-stat-val="${s.key}" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
         </div>
@@ -817,7 +918,7 @@
       grid.innerHTML = SKILLS.map(sk => `
         <div class="skill-row" data-skill="${sk.key}">
           <span class="skill-name" title="${sk.label}">${sk.label}</span>
-          <button type="button" class="skill-toggle" data-skill-key="${sk.key}" data-skill-state="0" aria-label="${sk.label}" title="${sk.label}: Нет владения">${SKILL_SVGS[0]}</button>
+          <button type="button" class="prof-toggle" data-prof-key="${sk.key}" data-prof-state="0" aria-label="${sk.label}" title="${sk.label}: Нет владения">${PROF_SVGS[0]}</button>
         </div>
       `).join("");
     }
@@ -851,12 +952,12 @@
       grid.innerHTML = html;
     }
 
-    function setSkillState(btn, state) {
+    function setProfState(btn, state) {
       const s = Number(state) || 0;
       const safeState = (s >= 0 && s <= 3) ? s : 0;
-      btn.dataset.skillState = String(safeState);
-      btn.innerHTML = SKILL_SVGS[safeState];
-      btn.title = `${btn.getAttribute("aria-label") || ""}: ${SKILL_TITLES[safeState]}`;
+      btn.dataset.profState = String(safeState);
+      btn.innerHTML = PROF_SVGS[safeState];
+      btn.title = `${btn.getAttribute("aria-label") || ""}: ${PROF_TITLES[safeState]}`;
     }
 
     function setStatus(msg) {
@@ -865,12 +966,12 @@
     }
 
     function getFields() { return Array.from(document.querySelectorAll("[data-key]")); }
-    function getSkillButtons() { return Array.from(document.querySelectorAll("[data-skill-key]")); }
+    function getProfButtons() { return Array.from(document.querySelectorAll("[data-prof-key]")); }
 
     function readData() {
       const data = {};
       getFields().forEach(el => { data[el.dataset.key] = el.value; });
-      getSkillButtons().forEach(btn => { data[btn.dataset.skillKey] = Number(btn.dataset.skillState) || 0; });
+      getProfButtons().forEach(btn => { data[btn.dataset.profKey] = Number(btn.dataset.profState) || 0; });
       return data;
     }
 
@@ -878,8 +979,8 @@
       getFields().forEach(el => {
         if (Object.prototype.hasOwnProperty.call(data, el.dataset.key)) el.value = data[el.dataset.key];
       });
-      getSkillButtons().forEach(btn => {
-        if (Object.prototype.hasOwnProperty.call(data, btn.dataset.skillKey)) setSkillState(btn, data[btn.dataset.skillKey]);
+      getProfButtons().forEach(btn => {
+        if (Object.prototype.hasOwnProperty.call(data, btn.dataset.profKey)) setProfState(btn, data[btn.dataset.profKey]);
       });
     }
 
@@ -1002,7 +1103,7 @@
       if (!window.confirm("Очистить все поля листа?")) return;
       localStorage.removeItem(STORAGE_KEY);
       getFields().forEach(el => { el.value = ""; });
-      getSkillButtons().forEach(btn => setSkillState(btn, 0));
+      getProfButtons().forEach(btn => setProfState(btn, 0));
       syncAllModifiers(); setStatus("Поля очищены");
     };
 
@@ -1014,9 +1115,9 @@
     });
 
     document.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-skill-key]");
+      const btn = e.target.closest("[data-prof-key]");
       if (!btn) return;
-      setSkillState(btn, ((Number(btn.dataset.skillState) || 0) + 1) % 4);
+      setProfState(btn, ((Number(btn.dataset.profState) || 0) + 1) % 4);
       saveData();
     });
 
