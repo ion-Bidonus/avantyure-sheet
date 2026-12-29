@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Avantyure — Лист персонажа (чистая база v22)</title>
+  <title>Avantyure — Лист персонажа (чистая база v23)</title>
   <style>
     :root {
       --bg: #1b1714;
@@ -184,7 +184,7 @@
       z-index: 4;
     }
 
-    /* Характеристики 3x3 */
+    /* Характеристики 3x3: сам stat-scroll выступает рамкой карточки */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -193,58 +193,58 @@
     .stat-card {
       position: relative;
       aspect-ratio: 1 / 1.28;
-      border: 1.2px solid rgba(58,49,40,0.45);
-      border-radius: 4px;
       background: transparent;
+      border: none;
       overflow: hidden;
     }
     .stat-card .bg-scroll {
       position: absolute;
-      inset: 14% 3% 4%;
-      width: 94%;
-      height: 82%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       mix-blend-mode: multiply;
       pointer-events: none;
       z-index: 1;
     }
     .stat-top {
-      position: relative;
+      position: absolute;
+      top: 15.5%;
+      left: 14%;
+      right: 14%;
       z-index: 4;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 2px;
-      padding: 3px 5px 2px;
-      border-bottom: 1px solid rgba(58,49,40,0.35);
-      background: rgba(255,250,238,0.22);
+      padding: 0 2px;
     }
     .stat-label {
-      font-size: 8.2px;
+      font-size: 7.4px;
       font-weight: 800;
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .stat-label--long { font-size: 6.7px; letter-spacing: -0.04em; }
+    .stat-label--long { font-size: 5.9px; letter-spacing: -0.04em; }
     .stat-card .stat-mod {
       position: absolute;
-      top: 47%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 72%;
+      width: 68%;
       font-size: 27px;
       font-weight: 900;
       line-height: 1;
     }
     .stat-card .stat-val {
       position: absolute;
-      bottom: 6.5%;
+      bottom: 14.5%;
       left: 50%;
       transform: translateX(-50%);
-      width: 28%;
-      height: 16.5%;
+      width: 26%;
+      height: 15%;
       font-size: 11px;
       font-weight: 800;
       line-height: 1;
@@ -285,8 +285,8 @@
     }
     .prof-toggle {
       flex: 0 0 auto;
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       padding: 0;
       margin: 0;
       border: none;
@@ -299,7 +299,7 @@
     }
     .prof-toggle svg { width: 100%; height: 100%; display: block; }
 
-    /* Прочие владения и языки (без внешней белой заливки, но с рамками и подложкой полей) */
+    /* Прочие владения и языки */
     .prof-split {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -408,7 +408,7 @@
       gap: 8px;
     }
 
-    /* Здоровье и рассудок — раздельные заголовки и рамки как на 3 скрине */
+    /* Здоровье и рассудок — рамку блока не трогаем, убираем рамки у сердца, мозга и костей */
     .vitals-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -437,23 +437,23 @@
     }
     .vital-inner {
       display: grid;
-      grid-template-columns: 56px 1fr;
-      gap: 6px;
+      grid-template-columns: 62px 1fr;
+      gap: 4px;
       align-items: center;
     }
     .vital-inner--flip {
-      grid-template-columns: 1fr 56px;
+      grid-template-columns: 1fr 62px;
     }
     .dice-col {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
     .dice-item {
       position: relative;
-      height: 30px;
-      border: 1px solid rgba(58,49,40,0.55);
-      border-radius: 3px;
+      height: 36px;
+      border: none;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -466,15 +466,15 @@
       height: 100%;
       object-fit: contain;
       mix-blend-mode: multiply;
-      opacity: 0.55;
+      opacity: 0.72;
       pointer-events: none;
       z-index: 1;
     }
     .vital-frame {
       position: relative;
-      height: 132px;
-      border: 1px solid rgba(58,49,40,0.55);
-      border-radius: 5px;
+      height: 152px;
+      border: none;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -482,12 +482,12 @@
     }
     .vital-frame img {
       position: absolute;
-      inset: 6px;
-      width: calc(100% - 12px);
-      height: calc(100% - 12px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       mix-blend-mode: multiply;
-      opacity: 0.55;
+      opacity: 0.78;
       pointer-events: none;
       z-index: 1;
     }
@@ -635,7 +635,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v22 · Рамки, владения характеристик и сплит ОЗ/Рассудок</span>
+    <span id="statusText" class="status">v23 · Свитки без рамок и крупные иконки ОЗ/Рассудка</span>
   </div>
 
   <div class="stage">
@@ -654,7 +654,7 @@
       </div>
     </aside>
 
-    <!-- Лист 1 (чистая база v22) -->
+    <!-- Лист 1 (чистая база v23) -->
     <div id="sheet1" class="sheet is-active show-boxes">
       <div class="sheet1-grid">
         <!-- Колонка 1 -->
@@ -901,11 +901,11 @@
       if (!el) return;
       el.innerHTML = STATS_META.map(s => `
         <div class="stat-card">
+          <img class="bg-scroll" src="./assets/stat-scroll.png" alt="" />
           <div class="stat-top">
             <span class="stat-label ${s.long ? "stat-label--long" : ""}" title="${s.label}">${s.label}</span>
             <button type="button" class="prof-toggle" data-prof-key="stat_${s.key}" data-prof-state="0" aria-label="${s.label}" title="${s.label}: Нет владения">${PROF_SVGS[0]}</button>
           </div>
-          <img class="bg-scroll" src="./assets/stat-scroll.png" alt="" />
           <input class="field center stat-mod" data-key="${s.key}_mod" data-auto-mod="${s.key}" placeholder="0" readonly tabindex="-1" />
           <input class="field center stat-val" data-key="${s.key}_val" data-stat-val="${s.key}" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
         </div>
