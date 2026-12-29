@@ -27,6 +27,7 @@ window.LINKS_HTML = `
         <span>Слот использования</span>
       </button>
       <div class="links-dock__actions">
+        <span id="dockTotalRankBadge" class="dock-rank-badge" title="Итоговый ранг связки">Ранг: +0</span>
         <button type="button" id="btnClearDock">Сбросить</button>
       </div>
     </div>
@@ -130,6 +131,35 @@ window.AvantyureLinks = {
     };
   },
 
+  createBoostItem() {
+    return {
+      id: "bst_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      name: "",
+      rank: 0
+    };
+  },
+
+  clampRank(raw) {
+    const cleaned = String(raw ?? "").replace(/[^\d-]/g, "");
+    const num = parseInt(cleaned, 10);
+    if (Number.isNaN(num)) return 0;
+    return Math.max(0, Math.min(10, num));
+  },
+
+  formatRank(rank) {
+    const n = this.clampRank(rank);
+    return n > 0 ? `+${n}` : `${n}`;
+  },
+
+  normalizeBoosts(rawBoosts) {
+    if (!Array.isArray(rawBoosts)) return [];
+    return rawBoosts.map((b, i) => ({
+      id: b?.id || `bst_${i}`,
+      name: typeof b?.name === "string" ? b.name : "",
+      rank: this.clampRank(b?.rank)
+    }));
+  },
+
   createImprovCard(kind, index) {
     const label = kind === "forms" ? "Форма" : "Эффект";
     return {
@@ -140,6 +170,7 @@ window.AvantyureLinks = {
         ["", ""],
         ["", ""]
       ],
+      boosts: [],
       body: ""
     };
   },
@@ -157,9 +188,32 @@ window.AvantyureLinks = {
         id: item?.id || `${kind}_${idx}`,
         title: typeof item?.title === "string" ? item.title : `${label} ${idx + 1}`,
         rows: normalizedRows,
+        boosts: this.normalizeBoosts(item?.boosts),
         body: typeof item?.body === "string" ? item.body : ""
       };
     });
+  },
+
+  getImprovCardRank(card) {
+    if (!card) return 0;
+    const boosts = this.normalizeBoosts(card.boosts);
+    return boosts.reduce((sum, b) => sum + this.clampRank(b.rank), 0);
+  },
+
+  getDockTotalRank() {
+    const dock = this.state.dock || {};
+    if (dock.mode === "ready" && dock.readyCard) {
+      return this.clampRank(dock.readyCard.power);
+    }
+    if (dock.mode === "improv") {
+      let total = 0;
+      if (dock.form) total += this.getImprovCardRank(dock.form);
+      if (Array.isArray(dock.effects)) {
+        total += dock.effects.reduce((sum, ef) => sum + this.getImprovCardRank(ef), 0);
+      }
+      return total;
+    }
+    return 0;
   },
 
   escapeAttr(val) {
@@ -291,9 +345,23 @@ window.AvantyureLinks = {
     }
   },
 
+  renderDockBoostChips(card) {
+    const boosts = this.normalizeBoosts(card?.boosts);
+    if (!boosts.length) return "";
+    return `
+      <div class="dock-mini-card__boosts">
+        ${boosts.map(b => `<span class="dock-mini-card__boost-chip">${this.escapeAttr(b.name || "Усиление")} ${this.formatRank(b.rank)}</span>`).join("")}
+      </div>
+    `;
+  },
+
   renderDock() {
     this.syncDockVisibility();
     const body = document.getElementById("linksDockBody");
+    const badge = document.getElementById("dockTotalRankBadge");
+    if (badge) {
+      badge.textContent = `Ранг: ${this.formatRank(this.getDockTotalRank())}`;
+    }
     if (!body) return;
     const dock = this.state.dock;
 
@@ -316,33 +384,39 @@ window.AvantyureLinks = {
     }
 
     if (dock.mode === "improv" && (dock.form || (dock.effects && dock.effects.length))) {
+      const formRank = dock.form ? this.getImprovCardRank(dock.form) : 0;
       const formHtml = dock.form ? `
         <div class="dock-mini-card">
           <div class="dock-mini-card__top">
-            <span>${this.escapeAttr(dock.form.title || "Форма")}</span>
+            <span>${this.escapeAttr(dock.form.title || "Форма")} (${this.formatRank(formRank)})</span>
             <button type="button" class="prof-del-btn" id="btnDockRemoveForm" title="Убрать форму">×</button>
           </div>
           <table class="dock-mini-table"><tbody>
             ${(dock.form.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
           </tbody></table>
+          ${this.renderDockBoostChips(dock.form)}
           <div class="dock-mini-card__body">${this.escapeAttr(dock.form.body || "")}</div>
         </div>
       ` : `<div class="links-dock__drop-hint">Перетащите карточку формы сюда (только одна)</div>`;
 
       const effectsHtml = (dock.effects && dock.effects.length)
-        ? dock.effects.map(ef => `
-            <div class="dock-mini-card">
-              <div class="dock-mini-card__top">
-                <span>${this.escapeAttr(ef.title || "Эффект")}</span>
-                <button type="button" class="prof-del-btn" data-dock-remove-effect="${this.escapeAttr(ef.id)}" title="Убрать эффект">×</button>
+        ? dock.effects.map(ef => {
+            const efRank = this.getImprovCardRank(ef);
+            return `
+              <div class="dock-mini-card">
+                <div class="dock-mini-card__top">
+                  <span>${this.escapeAttr(ef.title || "Эффект")} (${this.formatRank(efRank)})</span>
+                  <button type="button" class="prof-del-btn" data-dock-remove-effect="${this.escapeAttr(ef.id)}" title="Убрать эффект">×</button>
+                </div>
+                <table class="dock-mini-table"><tbody>
+                  ${(ef.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
+                </tbody></table>
+                ${this.renderDockBoostChips(ef)}
+                <div class="dock-mini-card__body">${this.escapeAttr(ef.body || "")}</div>
               </div>
-              <table class="dock-mini-table"><tbody>
-                ${(ef.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
-              </tbody></table>
-              <div class="dock-mini-card__body">${this.escapeAttr(ef.body || "")}</div>
-            </div>
-          `).join("")
-        : `<div class="links-dock__drop-hint" style="flex:1 1 auto;">Перетащите сюда один или несколько эффектов</div>`;
+            `;
+          }).join("")
+        : `<div class="links-dock__drop-hint">Перетащите сюда один или несколько эффектов</div>`;
 
       body.innerHTML = `
         <div class="links-dock__split">
@@ -369,6 +443,7 @@ window.AvantyureLinks = {
     }
     return cards.map(card => {
       const rows = Array.isArray(card.rows) ? card.rows : [["", ""], ["", ""], ["", ""]];
+      const boosts = this.normalizeBoosts(card.boosts);
       const rowsHtml = [0, 1, 2].map(r => {
         const pair = Array.isArray(rows[r]) ? rows[r] : ["", ""];
         return `
@@ -378,6 +453,15 @@ window.AvantyureLinks = {
           </tr>
         `;
       }).join("");
+
+      const boostsRowsHtml = boosts.map(b => `
+        <div class="com-card__boost-row">
+          <input type="text" class="com-card__boost-name" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
+          <input type="text" class="com-card__boost-rank" data-boost-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
+          <button type="button" class="com-card__boost-del" data-remove-boost="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
+        </div>
+      `).join("");
+
       return `
         <article class="com-card" draggable="true" data-drag-type="${kind}" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
           <div class="com-card__ribbon" style="justify-content:flex-end;">
@@ -385,6 +469,13 @@ window.AvantyureLinks = {
           </div>
           <input type="text" class="com-card__title" data-improv-kind="${kind}" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название" />
           <table class="com-card__table"><tbody>${rowsHtml}</tbody></table>
+          <div class="com-card__boosts">
+            <div class="com-card__boosts-head">
+              <span>Усиления</span>
+              <button type="button" class="com-card__boost-add" data-add-boost="${kind}" data-card-id="${this.escapeAttr(card.id)}" title="Добавить усиление">+</button>
+            </div>
+            <div class="com-card__boosts-list">${boostsRowsHtml}</div>
+          </div>
           <textarea class="com-card__body" data-improv-kind="${kind}" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
           <div class="com-card__footer">
             <span>${this.escapeAttr(sourceName || "Источник")}</span>
@@ -575,9 +666,12 @@ window.AvantyureLinks = {
       if (!card || e.target.matches("input, textarea, button")) return;
       const src = this.getActiveSource();
       if (!src) return;
-      const dragType = card.dataset.dragType;
-      const cardId = card.dataset.cardId;
-      const payload = { dragType, cardId, sourceId: src.id, classId: this.state.activeClassId };
+      const payload = {
+        dragType: card.dataset.dragType,
+        cardId: card.dataset.cardId,
+        sourceId: src.id,
+        classId: this.state.activeClassId
+      };
       e.dataTransfer?.setData("text/plain", JSON.stringify(payload));
       this._dragPayload = payload;
     });
@@ -661,6 +755,19 @@ window.AvantyureLinks = {
       if (target.id === "sourceModalResSelect") {
         const src = this.getActiveSource();
         if (src) { src.resourceKey = target.value; this.syncResourceWidgets(); this.renderView(); save(); }
+        return;
+      }
+      if (target.matches("[data-boost-kind][data-boost-field='rank']")) {
+        const src = this.getActiveSource();
+        const kind = target.dataset.boostKind;
+        const card = src && (src[kind] || []).find(c => c.id === target.dataset.cardId);
+        const boost = card && (card.boosts || []).find(b => b.id === target.dataset.boostId);
+        if (boost) {
+          boost.rank = this.clampRank(target.value);
+          target.value = this.formatRank(boost.rank);
+          this.renderDock();
+          save();
+        }
       }
     });
 
@@ -734,7 +841,11 @@ window.AvantyureLinks = {
       if (target.matches("[data-card-field]")) {
         const src = this.getActiveSource();
         const card = src && (src.cards || []).find(c => c.id === target.dataset.cardId);
-        if (card) { card[target.dataset.cardField] = target.value; save(); }
+        if (card) {
+          card[target.dataset.cardField] = target.value;
+          if (target.dataset.cardField === "power") this.renderDock();
+          save();
+        }
         return;
       }
       if (target.matches("[data-improv-kind][data-card-field]")) {
@@ -756,10 +867,52 @@ window.AvantyureLinks = {
           card.rows[r][c] = target.value;
           save();
         }
+        return;
+      }
+      if (target.matches("[data-boost-kind][data-boost-field]")) {
+        const src = this.getActiveSource();
+        const kind = target.dataset.boostKind;
+        const card = src && (src[kind] || []).find(c => c.id === target.dataset.cardId);
+        const boost = card && (card.boosts || []).find(b => b.id === target.dataset.boostId);
+        if (boost) {
+          const field = target.dataset.boostField;
+          if (field === "rank") {
+            boost.rank = this.clampRank(target.value);
+            this.renderDock();
+          } else {
+            boost.name = target.value;
+          }
+          save();
+        }
       }
     });
 
     document.addEventListener("click", (e) => {
+      const addBoostBtn = e.target.closest("[data-add-boost]");
+      if (addBoostBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        const kind = addBoostBtn.dataset.addBoost;
+        const card = (src[kind] || []).find(c => c.id === addBoostBtn.dataset.cardId);
+        if (!card) return;
+        card.boosts = this.normalizeBoosts(card.boosts);
+        card.boosts.push(this.createBoostItem());
+        this.renderSourceOverlay(); save(); status("Добавлено усиление");
+        return;
+      }
+      const remBoostBtn = e.target.closest("[data-remove-boost]");
+      if (remBoostBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        const kind = remBoostBtn.dataset.removeBoost;
+        const card = (src[kind] || []).find(c => c.id === remBoostBtn.dataset.cardId);
+        if (!card) return;
+        card.boosts = (card.boosts || []).filter(b => b.id !== remBoostBtn.dataset.boostId);
+        this.renderSourceOverlay(); this.renderDock(); save(); status("Усиление удалено");
+        return;
+      }
       if (e.target.closest("#btnToggleDock")) {
         this.state.dock.collapsed = !this.state.dock.collapsed;
         this.syncDockVisibility();
@@ -770,146 +923,3 @@ window.AvantyureLinks = {
         this.state.dock.mode = null;
         this.state.dock.readyCard = null;
         this.state.dock.form = null;
-        this.state.dock.effects = [];
-        this.renderDock(); save(); status("Слот очищен");
-        return;
-      }
-      if (e.target.closest("#btnDockClearReady")) {
-        this.state.dock.readyCard = null;
-        this.state.dock.mode = null;
-        this.renderDock(); save();
-        return;
-      }
-      if (e.target.closest("#btnDockRemoveForm")) {
-        this.state.dock.form = null;
-        if (!this.state.dock.effects?.length) this.state.dock.mode = null;
-        this.renderDock(); save();
-        return;
-      }
-      const remEffBtn = e.target.closest("[data-dock-remove-effect]");
-      if (remEffBtn) {
-        const id = remEffBtn.dataset.dockRemoveEffect;
-        this.state.dock.effects = (this.state.dock.effects || []).filter(ef => ef.id !== id);
-        if (!this.state.dock.form && !this.state.dock.effects.length) this.state.dock.mode = null;
-        this.renderDock(); save();
-        return;
-      }
-      if (e.target.closest("#btnAddClassTile")) {
-        const nextClass = this.createClassItem(this.state.classes.length + 1);
-        this.state.classes.push(nextClass);
-        this.renderView(); save(); status("Добавлен класс: " + nextClass.name);
-        return;
-      }
-      const removeClassBtn = e.target.closest("[data-remove-class]");
-      if (removeClassBtn) {
-        e.stopPropagation();
-        const id = removeClassBtn.dataset.removeClass;
-        this.state.classes = this.state.classes.filter(c => c.id !== id);
-        if (this.state.activeClassId === id) { this.state.activeClassId = null; this.state.activeSourceId = null; }
-        this.renderView(); save(); status("Класс удалён");
-        return;
-      }
-      if (e.target.closest("[data-class-name-input]")) { e.stopPropagation(); return; }
-      const classTile = e.target.closest(".class-tile[data-class-id]");
-      if (classTile) {
-        this.state.activeClassId = classTile.dataset.classId;
-        this.state.activeSourceId = null;
-        this.renderView(); save(); status("Открыта страница класса");
-        return;
-      }
-      if (e.target.closest("#btnBackToClasses")) {
-        this.state.activeClassId = null;
-        this.state.activeSourceId = null;
-        this.renderView(); save(); status("Возврат к выбору классов");
-        return;
-      }
-      if (e.target.closest("#btnAddSource")) {
-        const cls = this.getActiveClass();
-        if (!cls) return;
-        const src = this.createSourceItem((cls.sources || []).length + 1);
-        cls.sources.push(src);
-        this.renderView(); save(); status("Добавлен источник: " + src.name);
-        return;
-      }
-      const removeSourceBtn = e.target.closest("[data-remove-source]");
-      if (removeSourceBtn) {
-        e.stopPropagation();
-        const cls = this.getActiveClass();
-        if (!cls) return;
-        const id = removeSourceBtn.dataset.removeSource;
-        cls.sources = (cls.sources || []).filter(s => s.id !== id);
-        if (this.state.activeSourceId === id) this.state.activeSourceId = null;
-        this.renderView(); save(); status("Источник удалён");
-        return;
-      }
-      if (e.target.closest("[data-source-name-input], [data-source-res-select], [data-source-res-val]")) {
-        e.stopPropagation();
-        return;
-      }
-      const sourceTile = e.target.closest(".source-tile[data-source-id]");
-      if (sourceTile) {
-        this.state.activeSourceId = sourceTile.dataset.sourceId;
-        this.renderSourceOverlay(); save(); status("Открыт источник");
-        return;
-      }
-      if (e.target.closest("#btnCloseSourceOverlay")) {
-        this.state.activeSourceId = null;
-        this.renderSourceOverlay(); this.renderView(); save(); status("Источник закрыт");
-        return;
-      }
-      const modeBtn = e.target.closest("[data-source-mode]");
-      if (modeBtn) {
-        const src = this.getActiveSource();
-        if (!src) return;
-        src.linkMode = modeBtn.dataset.sourceMode;
-        this.renderSourceOverlay(); this.renderView(); save();
-        status(src.linkMode === "ready" ? "Режим: Готовые связки" : "Режим: Импровизированные связки");
-        return;
-      }
-      if (e.target.closest("#btnCreateLinkCard")) {
-        const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = Array.isArray(src.cards) ? src.cards : [];
-        src.cards.push(this.createLinkCard(src.cards.length + 1));
-        this.renderSourceOverlay(); this.renderView(); save(); status("Создана карточка связки");
-        return;
-      }
-      const removeCardBtn = e.target.closest("[data-remove-card]");
-      if (removeCardBtn) {
-        e.stopPropagation();
-        const src = this.getActiveSource();
-        if (!src) return;
-        const id = removeCardBtn.dataset.removeCard;
-        src.cards = (src.cards || []).filter(c => c.id !== id);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Связка удалена");
-        return;
-      }
-      if (e.target.closest("#btnAddFormCard")) {
-        const src = this.getActiveSource();
-        if (!src) return;
-        src.forms = this.normalizeImprovList(src.forms, "forms");
-        src.forms.push(this.createImprovCard("forms", src.forms.length + 1));
-        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлена форма");
-        return;
-      }
-      if (e.target.closest("#btnAddEffectCard")) {
-        const src = this.getActiveSource();
-        if (!src) return;
-        src.effects = this.normalizeImprovList(src.effects, "effects");
-        src.effects.push(this.createImprovCard("effects", src.effects.length + 1));
-        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлен эффект");
-        return;
-      }
-      const removeImprovBtn = e.target.closest("[data-remove-improv]");
-      if (removeImprovBtn) {
-        e.stopPropagation();
-        const src = this.getActiveSource();
-        if (!src) return;
-        const kind = removeImprovBtn.dataset.removeImprov;
-        const id = removeImprovBtn.dataset.cardId;
-        src[kind] = (src[kind] || []).filter(c => c.id !== id);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Карточка удалена");
-      }
-    });
-  }
-};
