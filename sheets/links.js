@@ -923,3 +923,146 @@ window.AvantyureLinks = {
         this.state.dock.mode = null;
         this.state.dock.readyCard = null;
         this.state.dock.form = null;
+        this.state.dock.effects = [];
+        this.renderDock(); save(); status("Слот очищен");
+        return;
+      }
+      if (e.target.closest("#btnDockClearReady")) {
+        this.state.dock.readyCard = null;
+        this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
+      if (e.target.closest("#btnDockRemoveForm")) {
+        this.state.dock.form = null;
+        if (!this.state.dock.effects?.length) this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
+      const remEffBtn = e.target.closest("[data-dock-remove-effect]");
+      if (remEffBtn) {
+        const id = remEffBtn.dataset.dockRemoveEffect;
+        this.state.dock.effects = (this.state.dock.effects || []).filter(ef => ef.id !== id);
+        if (!this.state.dock.form && !this.state.dock.effects.length) this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
+      if (e.target.closest("#btnAddClassTile")) {
+        const nextClass = this.createClassItem(this.state.classes.length + 1);
+        this.state.classes.push(nextClass);
+        this.renderView(); save(); status("Добавлен класс: " + nextClass.name);
+        return;
+      }
+      const removeClassBtn = e.target.closest("[data-remove-class]");
+      if (removeClassBtn) {
+        e.stopPropagation();
+        const id = removeClassBtn.dataset.removeClass;
+        this.state.classes = this.state.classes.filter(c => c.id !== id);
+        if (this.state.activeClassId === id) { this.state.activeClassId = null; this.state.activeSourceId = null; }
+        this.renderView(); save(); status("Класс удалён");
+        return;
+      }
+      if (e.target.closest("[data-class-name-input]")) { e.stopPropagation(); return; }
+      const classTile = e.target.closest(".class-tile[data-class-id]");
+      if (classTile) {
+        this.state.activeClassId = classTile.dataset.classId;
+        this.state.activeSourceId = null;
+        this.renderView(); save(); status("Открыта страница класса");
+        return;
+      }
+      if (e.target.closest("#btnBackToClasses")) {
+        this.state.activeClassId = null;
+        this.state.activeSourceId = null;
+        this.renderView(); save(); status("Возврат к выбору классов");
+        return;
+      }
+      if (e.target.closest("#btnAddSource")) {
+        const cls = this.getActiveClass();
+        if (!cls) return;
+        const src = this.createSourceItem((cls.sources || []).length + 1);
+        cls.sources.push(src);
+        this.renderView(); save(); status("Добавлен источник: " + src.name);
+        return;
+      }
+      const removeSourceBtn = e.target.closest("[data-remove-source]");
+      if (removeSourceBtn) {
+        e.stopPropagation();
+        const cls = this.getActiveClass();
+        if (!cls) return;
+        const id = removeSourceBtn.dataset.removeSource;
+        cls.sources = (cls.sources || []).filter(s => s.id !== id);
+        if (this.state.activeSourceId === id) this.state.activeSourceId = null;
+        this.renderView(); save(); status("Источник удалён");
+        return;
+      }
+      if (e.target.closest("[data-source-name-input], [data-source-res-select], [data-source-res-val]")) {
+        e.stopPropagation();
+        return;
+      }
+      const sourceTile = e.target.closest(".source-tile[data-source-id]");
+      if (sourceTile) {
+        this.state.activeSourceId = sourceTile.dataset.sourceId;
+        this.renderSourceOverlay(); save(); status("Открыт источник");
+        return;
+      }
+      if (e.target.closest("#btnCloseSourceOverlay")) {
+        this.state.activeSourceId = null;
+        this.renderSourceOverlay(); this.renderView(); save(); status("Источник закрыт");
+        return;
+      }
+      const modeBtn = e.target.closest("[data-source-mode]");
+      if (modeBtn) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.linkMode = modeBtn.dataset.sourceMode;
+        this.renderSourceOverlay(); this.renderView(); save();
+        status(src.linkMode === "ready" ? "Режим: Готовые связки" : "Режим: Импровизированные связки");
+        return;
+      }
+      if (e.target.closest("#btnCreateLinkCard")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.cards = Array.isArray(src.cards) ? src.cards : [];
+        src.cards.push(this.createLinkCard(src.cards.length + 1));
+        this.renderSourceOverlay(); this.renderView(); save(); status("Создана карточка связки");
+        return;
+      }
+      const removeCardBtn = e.target.closest("[data-remove-card]");
+      if (removeCardBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        const id = removeCardBtn.dataset.removeCard;
+        src.cards = (src.cards || []).filter(c => c.id !== id);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Связка удалена");
+        return;
+      }
+      if (e.target.closest("#btnAddFormCard")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.forms = this.normalizeImprovList(src.forms, "forms");
+        src.forms.push(this.createImprovCard("forms", src.forms.length + 1));
+        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлена форма");
+        return;
+      }
+      if (e.target.closest("#btnAddEffectCard")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.effects = this.normalizeImprovList(src.effects, "effects");
+        src.effects.push(this.createImprovCard("effects", src.effects.length + 1));
+        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлен эффект");
+        return;
+      }
+      const removeImprovBtn = e.target.closest("[data-remove-improv]");
+      if (removeImprovBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        const kind = removeImprovBtn.dataset.removeImprov;
+        const id = removeImprovBtn.dataset.cardId;
+        src[kind] = (src[kind] || []).filter(c => c.id !== id);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Карточка удалена");
+      }
+    });
+  }
+};
