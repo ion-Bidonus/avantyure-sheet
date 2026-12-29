@@ -186,7 +186,8 @@ window.AvantyureLinks = {
       desc: "",
       form: null,
       effects: [],
-      improvBound: false
+      improvBound: false,
+      customWidth: null
     };
   },
 
@@ -194,23 +195,27 @@ window.AvantyureLinks = {
     const form = raw?.form ? this.normalizeImprovList([raw.form], "forms")[0] : null;
     const effects = this.normalizeImprovList(raw?.effects, "effects");
     const legacyDesc = typeof raw?.body === "string" ? raw.body : "";
+    const widthNum = Number(raw?.customWidth);
     return {
       id: raw?.id || ("crd_" + Date.now().toString(36) + "_" + index),
       title: typeof raw?.title === "string" ? raw.title : ("Связка " + index),
       desc: typeof raw?.desc === "string" ? raw.desc : legacyDesc,
       form,
       effects,
-      improvBound: !!raw?.improvBound
+      improvBound: !!raw?.improvBound,
+      customWidth: Number.isFinite(widthNum) && widthNum >= 180 ? Math.min(900, Math.round(widthNum)) : null
     };
   },
 
-  cloneReadyCardForFan(card) {
+  cloneReadyCardForFan(card, opts = {}) {
     const norm = this.normalizeReadyCard(card);
     return {
       ...norm,
       fanId: "fan_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      improvBound: opts.improvBound !== undefined ? !!opts.improvBound : norm.improvBound,
       form: norm.form ? this.normalizeImprovList([norm.form], "forms")[0] : null,
-      effects: this.normalizeImprovList(norm.effects, "effects")
+      effects: this.normalizeImprovList(norm.effects, "effects"),
+      customWidth: norm.customWidth
     };
   },
 
@@ -364,47 +369,101 @@ window.AvantyureLinks = {
     }
   },
 
-  renderReadyDetailHtml(rawCard) {
-    const card = this.normalizeReadyCard(rawCard);
-    const rank = this.getReadyCardRank(card);
+  renderReadyCardHtml(rawCard, index = 1, options = {}) {
+    const card = this.normalizeReadyCard(rawCard, index);
+    const totalRank = this.getReadyCardRank(card);
+    const allowCreateNested = !card.improvBound && !options.readOnly;
+    const isFan = !!options.isFan;
+    const fanIdAttr = isFan ? `data-fan-card-id="${this.escapeAttr(card.fanId)}"` : "";
+    const dropAttr = options.fanDropTarget
+      ? `data-fan-drop-target="${this.escapeAttr(card.fanId)}"`
+      : `data-ready-drop-target="${this.escapeAttr(card.id)}"`;
+
+    const widthStyle = card.customWidth ? `width: ${card.customWidth}px;` : "";
+    const fanTransform = isFan
+      ? (() => {
+          const total = options.fanTotal || 1;
+          const mid = (total - 1) / 2;
+          const offset = index - mid;
+          const angle = offset * 5;
+          const shiftY = Math.abs(offset) * 4;
+          return `transform: translateY(${shiftY}px) rotate(${angle}deg); z-index: ${index + 1};`;
+        })()
+      : "";
+
+    const formBtnHtml = allowCreateNested
+      ? `<button type="button" class="com-card__boost-add" data-ready-create-form="${this.escapeAttr(card.id)}" title="Создать форму">+</button>`
+      : "";
+    const effectBtnHtml = allowCreateNested
+      ? `<button type="button" class="com-card__boost-add" data-ready-create-effect="${this.escapeAttr(card.id)}" title="Создать эффект">+</button>`
+      : "";
+
     const formHtml = card.form
-      ? `
-        <div class="ready-slot-card">
-          <div class="ready-slot-card__head">
-            <span>Форма: ${this.escapeAttr(card.form.title || "Форма")}</span>
-            <strong>${this.formatRank(this.getImprovCardRank(card.form))}</strong>
-          </div>
-          <div class="ready-slot-card__sub">${this.escapeAttr(card.form.body || "")}</div>
-        </div>
-      `
-      : `<div class="ready-slot-empty">Форма не добавлена</div>`;
+      ? this.renderNestedReadyCard(
+          card.id,
+          card.form,
+          "forms",
+          `data-ready-clear-form="${this.escapeAttr(card.id)}"`,
+          allowCreateNested,
+          isFan ? card.fanId : null
+        )
+      : `<div class="ready-slot-empty">${allowCreateNested ? "Форма не добавлена" : "Перетащите форму из импровизаций"}</div>`;
 
     const effectsHtml = card.effects.length
-      ? card.effects.map(ef => `
-          <div class="ready-slot-card">
-            <div class="ready-slot-card__head">
-              <span>${this.escapeAttr(ef.title || "Эффект")}</span>
-              <strong>${this.formatRank(this.getImprovCardRank(ef))}</strong>
-            </div>
-            <div class="ready-slot-card__sub">${this.escapeAttr(ef.body || "")}</div>
-          </div>
-        `).join("")
-      : `<div class="ready-slot-empty">Эффекты не добавлены</div>`;
+      ? card.effects.map(ef => this.renderNestedReadyCard(
+          card.id,
+          ef,
+          "effects",
+          `data-ready-remove-effect="${this.escapeAttr(card.id)}" data-effect-id="${this.escapeAttr(ef.id)}"`,
+          allowCreateNested,
+          isFan ? card.fanId : null
+        )).join("")
+      : `<div class="ready-slot-empty" style="grid-column:1/-1;">${allowCreateNested ? "Эффекты не добавлены" : "Перетащите эффекты из импровизаций"}</div>`;
+
+    const delBtnHtml = isFan
+      ? `<button type="button" class="com-card__del" data-fan-remove="${this.escapeAttr(card.fanId)}" title="Удалить из веера">×</button>`
+      : `<button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>`;
+
+    const inspectBtnHtml = isFan
+      ? `<button type="button" class="fan-card__inspect-btn" data-fan-inspect="${this.escapeAttr(card.fanId)}" title="Приблизить">🔍</button>`
+      : "";
 
     return `
-      <div class="fan-inspect-desc">${this.escapeAttr(card.desc || "Без описания")}</div>
-      <div class="ready-slot-box">
-        <div class="ready-slot-box__head"><span>Форма (1 макс.)</span></div>
-        ${formHtml}
-      </div>
-      <div class="ready-slot-box">
-        <div class="ready-slot-box__head"><span>Эффекты (${card.effects.length})</span></div>
-        <div class="ready-slot-list">${effectsHtml}</div>
-      </div>
-      <div class="com-card__rank-box">
-        <span>Итоговый ранг связки</span>
-        <strong>${this.formatRank(rank)}</strong>
-      </div>
+      <article
+        class="com-card com-card--ready ${card.improvBound ? "com-card--improv-bound" : ""} ${isFan ? "fan-card--full" : ""}"
+        ${isFan ? "" : 'draggable="true"'}
+        data-drag-type="ready"
+        data-card-id="${this.escapeAttr(card.id)}"
+        ${fanIdAttr}
+        ${dropAttr}
+        style="${widthStyle} ${fanTransform}"
+        tabindex="0"
+      >
+        <div class="com-card__ribbon" style="justify-content:flex-end;">
+          ${inspectBtnHtml}
+          ${delBtnHtml}
+        </div>
+        <input type="text" class="com-card__title" data-ready-field="title" ${fanIdAttr} data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название связки" />
+        <textarea class="com-card__short-desc" data-ready-field="desc" ${fanIdAttr} data-card-id="${this.escapeAttr(card.id)}" placeholder="Небольшое описание связки...">${this.escapeAttr(card.desc)}</textarea>
+        <div class="ready-slot-box">
+          <div class="ready-slot-box__head">
+            <span>Форма (1 макс.)</span>
+            ${formBtnHtml}
+          </div>
+          ${formHtml}
+        </div>
+        <div class="ready-slot-box">
+          <div class="ready-slot-box__head">
+            <span>Эффекты (${card.effects.length})</span>
+            ${effectBtnHtml}
+          </div>
+          <div class="ready-slot-list">${effectsHtml}</div>
+        </div>
+        <div class="com-card__rank-box">
+          <span>Итоговый ранг связки</span>
+          <strong>${this.formatRank(totalRank)}</strong>
+        </div>
+      </article>
     `;
   },
 
@@ -413,30 +472,10 @@ window.AvantyureLinks = {
     const wrap = document.getElementById("linksFanCards");
     if (!wrap) return;
     const cards = Array.isArray(this.state.fanCards) ? this.state.fanCards : [];
-    const total = cards.length;
-    const mid = (total - 1) / 2;
 
-    wrap.innerHTML = cards.map((card, i) => {
-      const norm = this.normalizeReadyCard(card);
-      const offset = i - mid;
-      const angle = offset * 7;
-      const shiftX = i * 26;
-      const shiftY = Math.abs(offset) * 5;
-      const rank = this.getReadyCardRank(norm);
-      return `
-        <div
-          class="fan-card"
-          data-fan-id="${this.escapeAttr(card.fanId)}"
-          style="transform: translate(${shiftX}px, ${shiftY}px) rotate(${angle}deg); z-index: ${i + 1};"
-          title="Нажмите, чтобы приблизить"
-        >
-          <button type="button" class="fan-card__del" data-fan-remove="${this.escapeAttr(card.fanId)}" title="Удалить карту из веера">×</button>
-          <div class="fan-card__title">${this.escapeAttr(norm.title || "Связка")}</div>
-          <div class="fan-card__desc">${this.escapeAttr(norm.desc || "")}</div>
-          <div class="fan-card__rank">Ранг: ${this.formatRank(rank)}</div>
-        </div>
-      `;
-    }).join("");
+    wrap.innerHTML = cards.map((card, i) =>
+      this.renderReadyCardHtml(card, i, { isFan: true, fanDropTarget: true, fanTotal: cards.length })
+    ).join("");
 
     const inspectOverlay = document.getElementById("fanInspectOverlay");
     const inspectTitle = document.getElementById("fanInspectTitle");
@@ -447,7 +486,7 @@ window.AvantyureLinks = {
         inspectOverlay.classList.add("is-open");
         inspectOverlay.setAttribute("aria-hidden", "false");
         inspectTitle.textContent = inspected.title || "Связка";
-        inspectBody.innerHTML = this.renderReadyDetailHtml(inspected);
+        inspectBody.innerHTML = this.renderReadyCardHtml(inspected, 0, { isFan: true, fanDropTarget: true, fanTotal: 1 });
       } else {
         inspectOverlay.classList.remove("is-open");
         inspectOverlay.setAttribute("aria-hidden", "true");
@@ -456,17 +495,18 @@ window.AvantyureLinks = {
     }
   },
 
-  renderNestedReadyCard(readyCardId, card, kind, removeAttr, allowCreateNested) {
+  renderNestedReadyCard(readyCardId, card, kind, removeAttr, allowCreateNested, fanId = null) {
     const rows = Array.isArray(card.rows) ? card.rows : [["", ""], ["", ""], ["", ""]];
     const boosts = this.normalizeBoosts(card.boosts);
     const cardRank = this.getImprovCardRank(card);
+    const fanAttr = fanId ? `data-fan-card-id="${this.escapeAttr(fanId)}"` : "";
 
     const rowsHtml = [0, 1, 2].map(r => {
       const pair = Array.isArray(rows[r]) ? rows[r] : ["", ""];
       return `
         <tr>
-          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="0" value="${this.escapeAttr(pair[0] ?? "")}" /></td>
-          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="1" value="${this.escapeAttr(pair[1] ?? "")}" /></td>
+          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="0" value="${this.escapeAttr(pair[0] ?? "")}" /></td>
+          <td><input type="text" class="com-card__cell" data-ready-nested-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="1" value="${this.escapeAttr(pair[1] ?? "")}" /></td>
         </tr>
       `;
     }).join("");
@@ -474,27 +514,27 @@ window.AvantyureLinks = {
     const boostsHtml = boosts.map(b => `
       <div class="com-card__boost-item">
         <div class="com-card__boost-row">
-          <input type="text" class="com-card__boost-name" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
-          <input type="text" class="com-card__boost-rank" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
-          <button type="button" class="com-card__boost-del" data-ready-remove-boost="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
+          <input type="text" class="com-card__boost-name" data-ready-boost-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="name" value="${this.escapeAttr(b.name)}" placeholder="Название усиления" />
+          <input type="text" class="com-card__boost-rank" data-ready-boost-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="rank" value="${this.formatRank(b.rank)}" title="Ранг от 0 до +10" />
+          <button type="button" class="com-card__boost-del" data-ready-remove-boost="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" title="Удалить усиление">×</button>
         </div>
-        <textarea class="com-card__boost-desc" data-ready-boost-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="desc" placeholder="Описание усиления...">${this.escapeAttr(b.desc)}</textarea>
+        <textarea class="com-card__boost-desc" data-ready-boost-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-boost-id="${this.escapeAttr(b.id)}" data-boost-field="desc" placeholder="Описание усиления...">${this.escapeAttr(b.desc)}</textarea>
       </div>
     `).join("");
 
     const addBoostBtnHtml = allowCreateNested
-      ? `<button type="button" class="com-card__boost-add" data-ready-add-boost="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" title="Добавить усиление">+</button>`
+      ? `<button type="button" class="com-card__boost-add" data-ready-add-boost="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" title="Добавить усиление">+</button>`
       : "";
 
     return `
       <div class="ready-nested-card">
         <div class="ready-nested-card__bar">
           <span>${kind === "forms" ? "Форма" : "Эффект"} · ${this.formatRank(cardRank)}</span>
-          <button type="button" class="prof-del-btn" ${removeAttr} title="Удалить">×</button>
+          <button type="button" class="prof-del-btn" ${removeAttr} ${fanAttr} title="Удалить">×</button>
         </div>
-        <input type="text" class="com-card__title" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="title" value="${this.escapeAttr(card.title)}" placeholder="Название" />
+        <input type="text" class="com-card__title" data-ready-nested-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="title" value="${this.escapeAttr(card.title)}" placeholder="Название" />
         <table class="com-card__table"><tbody>${rowsHtml}</tbody></table>
-        <textarea class="com-card__body ready-nested-card__body" data-ready-nested-kind="${kind}" data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="body" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
+        <textarea class="com-card__body ready-nested-card__body" data-ready-nested-kind="${kind}" ${fanAttr} data-ready-card-id="${this.escapeAttr(readyCardId)}" data-nested-id="${this.escapeAttr(card.id)}" data-nested-field="body" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
         <div class="com-card__boosts">
           <div class="com-card__boosts-head">
             <span>Усиления</span>
@@ -599,73 +639,7 @@ window.AvantyureLinks = {
       const cards = Array.isArray(src.cards) ? src.cards : [];
       const cardsHtml = !cards.length
         ? `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`
-        : cards.map((rawCard, idx) => {
-            const card = this.normalizeReadyCard(rawCard, idx + 1);
-            const totalRank = this.getReadyCardRank(card);
-            const allowCreateNested = !card.improvBound;
-
-            const formBtnHtml = allowCreateNested
-              ? `<button type="button" class="com-card__boost-add" data-ready-create-form="${this.escapeAttr(card.id)}" title="Создать форму">+</button>`
-              : "";
-            const effectBtnHtml = allowCreateNested
-              ? `<button type="button" class="com-card__boost-add" data-ready-create-effect="${this.escapeAttr(card.id)}" title="Создать эффект">+</button>`
-              : "";
-
-            const formHtml = card.form
-              ? this.renderNestedReadyCard(
-                  card.id,
-                  card.form,
-                  "forms",
-                  `data-ready-clear-form="${this.escapeAttr(card.id)}"`,
-                  allowCreateNested
-                )
-              : `<div class="ready-slot-empty">${allowCreateNested ? "Форма не добавлена" : "Перетащите форму из импровизаций"}</div>`;
-
-            const effectsHtml = card.effects.length
-              ? card.effects.map(ef => this.renderNestedReadyCard(
-                  card.id,
-                  ef,
-                  "effects",
-                  `data-ready-remove-effect="${this.escapeAttr(card.id)}" data-effect-id="${this.escapeAttr(ef.id)}"`,
-                  allowCreateNested
-                )).join("")
-              : `<div class="ready-slot-empty" style="grid-column:1/-1;">${allowCreateNested ? "Эффекты не добавлены" : "Перетащите эффекты из импровизаций"}</div>`;
-
-            return `
-              <article
-                class="com-card com-card--ready ${card.improvBound ? "com-card--improv-bound" : ""}"
-                draggable="true"
-                data-drag-type="ready"
-                data-card-id="${this.escapeAttr(card.id)}"
-                data-ready-drop-target="${this.escapeAttr(card.id)}"
-                tabindex="0"
-              >
-                <div class="com-card__ribbon" style="justify-content:flex-end;">
-                  <button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>
-                </div>
-                <input type="text" class="com-card__title" data-ready-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название связки" />
-                <textarea class="com-card__short-desc" data-ready-field="desc" data-card-id="${this.escapeAttr(card.id)}" placeholder="Небольшое описание связки...">${this.escapeAttr(card.desc)}</textarea>
-                <div class="ready-slot-box">
-                  <div class="ready-slot-box__head">
-                    <span>Форма (1 макс.)</span>
-                    ${formBtnHtml}
-                  </div>
-                  ${formHtml}
-                </div>
-                <div class="ready-slot-box">
-                  <div class="ready-slot-box__head">
-                    <span>Эффекты (${card.effects.length})</span>
-                    ${effectBtnHtml}
-                  </div>
-                  <div class="ready-slot-list">${effectsHtml}</div>
-                </div>
-                <div class="com-card__rank-box">
-                  <span>Итоговый ранг связки</span>
-                  <strong>${this.formatRank(totalRank)}</strong>
-                </div>
-              </article>
-            `;
-          }).join("");
+        : cards.map((rawCard, idx) => this.renderReadyCardHtml(rawCard, idx + 1, { isFan: false })).join("");
       if (contentEl) {
         contentEl.innerHTML = `<div id="sourceLinksGrid" class="links-cards-grid">${cardsHtml}</div>`;
       }
@@ -780,9 +754,50 @@ window.AvantyureLinks = {
     this.renderFan();
   },
 
+  findReadyTarget(targetEl, src) {
+    const fanDrop = targetEl.closest("[data-fan-drop-target]");
+    if (fanDrop) {
+      const fanCard = (this.state.fanCards || []).find(c => c.fanId === fanDrop.dataset.fanDropTarget);
+      if (fanCard) return { card: fanCard, isFan: true };
+    }
+    const readyDrop = targetEl.closest("[data-ready-drop-target]");
+    if (readyDrop && src) {
+      src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
+      const card = src.cards.find(c => c.id === readyDrop.dataset.readyDropTarget);
+      if (card) return { card, isFan: false };
+    }
+    return null;
+  },
+
   bindEvents() {
     const save = () => this.hooks.onSave && this.hooks.onSave();
     const status = (msg) => this.hooks.onStatus && this.hooks.onStatus(msg);
+
+    // Сохранение ширины карточек при ресайзе мышкой
+    if (typeof ResizeObserver !== "undefined") {
+      this._resizeObserver = new ResizeObserver((entries) => {
+        let changed = false;
+        for (const entry of entries) {
+          const el = entry.target;
+          if (!el.matches(".com-card--ready")) continue;
+          const w = Math.round(entry.contentRect.width);
+          if (w < 180) continue;
+          const fanId = el.dataset.fanCardId;
+          if (fanId) {
+            const fc = (this.state.fanCards || []).find(c => c.fanId === fanId);
+            if (fc && fc.customWidth !== w) { fc.customWidth = w; changed = true; }
+          } else {
+            const src = this.getActiveSource();
+            const card = src && (src.cards || []).find(c => c.id === el.dataset.cardId);
+            if (card && card.customWidth !== w) { card.customWidth = w; changed = true; }
+          }
+        }
+        if (changed) save();
+      });
+      setInterval(() => {
+        document.querySelectorAll(".com-card--ready").forEach(el => this._resizeObserver.observe(el));
+      }, 600);
+    }
 
     document.addEventListener("dragstart", (e) => {
       const card = e.target.closest(".com-card[data-drag-type][data-card-id]");
@@ -800,7 +815,7 @@ window.AvantyureLinks = {
     });
 
     document.addEventListener("dragover", (e) => {
-      const readyTarget = e.target.closest("[data-ready-drop-target]");
+      const readyTarget = e.target.closest("[data-ready-drop-target], [data-fan-drop-target]");
       const fanTarget = e.target.closest("#linksFan");
       const modal = e.target.closest(".source-modal");
       const overlay = document.getElementById("sourceOverlay");
@@ -820,7 +835,7 @@ window.AvantyureLinks = {
     document.addEventListener("dragleave", (e) => {
       const fan = document.getElementById("linksFan");
       if (fan && !fan.contains(e.relatedTarget)) fan.classList.remove("is-dragover");
-      const ready = e.target.closest("[data-ready-drop-target]");
+      const ready = e.target.closest("[data-ready-drop-target], [data-fan-drop-target]");
       if (ready && !ready.contains(e.relatedTarget)) ready.classList.remove("is-ready-dropover");
     });
 
@@ -839,28 +854,23 @@ window.AvantyureLinks = {
       const src = cls && (cls.sources || []).find(s => s.id === payload.sourceId);
       if (!src) return;
 
-      // 1. Перетаскивание формы или эффекта в существующую готовую связку (особенно improvBound)
-      const readyTarget = e.target.closest("[data-ready-drop-target]");
-      if (readyTarget && (payload.dragType === "forms" || payload.dragType === "effects")) {
+      // 1. Перетаскивание формы или эффекта в существующую готовую связку (в источнике или в веере)
+      const targetInfo = this.findReadyTarget(e.target, src);
+      if (targetInfo && (payload.dragType === "forms" || payload.dragType === "effects")) {
         e.preventDefault();
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const targetCard = src.cards.find(c => c.id === readyTarget.dataset.readyDropTarget);
-        if (!targetCard) return;
-
         if (payload.dragType === "forms") {
-          const idx = (src.forms || []).findIndex(f => f.id === payload.cardId);
-          if (idx === -1) return;
-          const [movedForm] = src.forms.splice(idx, 1);
-          targetCard.form = this.normalizeImprovList([movedForm], "forms")[0];
-          this.renderSourceOverlay(); this.renderView(); save(); status("Форма перенесена в готовую связку");
+          const form = (src.forms || []).find(f => f.id === payload.cardId);
+          if (!form) return;
+          targetInfo.card.form = this.normalizeImprovList([form], "forms")[0];
+          this.renderSourceOverlay(); this.renderFan(); save(); status("Форма добавлена в связку");
           return;
         }
         if (payload.dragType === "effects") {
-          const idx = (src.effects || []).findIndex(ef => ef.id === payload.cardId);
-          if (idx === -1) return;
-          const [movedEff] = src.effects.splice(idx, 1);
-          targetCard.effects.push(this.normalizeImprovList([movedEff], "effects")[0]);
-          this.renderSourceOverlay(); this.renderView(); save(); status("Эффект перенесён в готовую связку");
+          const eff = (src.effects || []).find(ef => ef.id === payload.cardId);
+          if (!eff) return;
+          targetInfo.card.effects = this.normalizeImprovList(targetInfo.card.effects, "effects");
+          targetInfo.card.effects.push(this.normalizeImprovList([eff], "effects")[0]);
+          this.renderSourceOverlay(); this.renderFan(); save(); status("Эффект добавлен в связку");
           return;
         }
       }
@@ -881,30 +891,26 @@ window.AvantyureLinks = {
       }
 
       if (payload.dragType === "forms") {
-        const idx = (src.forms || []).findIndex(f => f.id === payload.cardId);
-        if (idx === -1) return;
-        const [movedForm] = src.forms.splice(idx, 1);
-        src.cards = Array.isArray(src.cards) ? src.cards : [];
-        const newReady = this.createLinkCard(src.cards.length + 1);
-        newReady.title = movedForm.title || "Связка с формой";
-        newReady.form = this.normalizeImprovList([movedForm], "forms")[0];
+        const form = (src.forms || []).find(f => f.id === payload.cardId);
+        if (!form) return;
+        const newReady = this.createLinkCard((this.state.fanCards || []).length + 1);
+        newReady.title = form.title || "Связка с формой";
+        newReady.form = this.normalizeImprovList([form], "forms")[0];
         newReady.improvBound = true;
-        src.cards.push(newReady);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Создана готовая связка с формой");
+        this.state.fanCards.push(this.cloneReadyCardForFan(newReady, { improvBound: true }));
+        this.renderFan(); save(); status("Связка с формой добавлена в веер");
         return;
       }
 
       if (payload.dragType === "effects") {
-        const idx = (src.effects || []).findIndex(ef => ef.id === payload.cardId);
-        if (idx === -1) return;
-        const [movedEff] = src.effects.splice(idx, 1);
-        src.cards = Array.isArray(src.cards) ? src.cards : [];
-        const newReady = this.createLinkCard(src.cards.length + 1);
-        newReady.title = movedEff.title || "Связка с эффектом";
-        newReady.effects = [this.normalizeImprovList([movedEff], "effects")[0]];
+        const eff = (src.effects || []).find(ef => ef.id === payload.cardId);
+        if (!eff) return;
+        const newReady = this.createLinkCard((this.state.fanCards || []).length + 1);
+        newReady.title = eff.title || "Связка с эффектом";
+        newReady.effects = [this.normalizeImprovList([eff], "effects")[0]];
         newReady.improvBound = true;
-        src.cards.push(newReady);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Создана готовая связка с эффектом");
+        this.state.fanCards.push(this.cloneReadyCardForFan(newReady, { improvBound: true }));
+        this.renderFan(); save(); status("Связка с эффектом добавлена в веер");
       }
     });
 
@@ -923,16 +929,17 @@ window.AvantyureLinks = {
         return;
       }
       if (target.matches("[data-ready-boost-kind][data-boost-field='rank']")) {
+        const fanId = target.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const readyCard = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === target.dataset.readyCardId));
         const nested = this.getNestedReadyCard(readyCard, target.dataset.readyBoostKind, target.dataset.nestedId);
         const boost = nested && (nested.boosts || []).find(b => b.id === target.dataset.boostId);
         if (boost) {
           boost.rank = this.clampRank(target.value);
           target.value = this.formatRank(boost.rank);
-          this.renderSourceOverlay(); save();
+          this.renderSourceOverlay(); this.renderFan(); save();
         }
         return;
       }
@@ -1017,18 +1024,20 @@ window.AvantyureLinks = {
         return;
       }
       if (target.matches("[data-ready-field]")) {
+        const fanId = target.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const card = src.cards.find(c => c.id === target.dataset.cardId);
+        const card = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === target.dataset.cardId));
         if (card) { card[target.dataset.readyField] = target.value; save(); }
         return;
       }
       if (target.matches("[data-ready-nested-kind]")) {
+        const fanId = target.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const readyCard = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === target.dataset.readyCardId));
         const nested = this.getNestedReadyCard(readyCard, target.dataset.readyNestedKind, target.dataset.nestedId);
         if (!nested) return;
         if (target.dataset.nestedField) {
@@ -1040,10 +1049,11 @@ window.AvantyureLinks = {
         return;
       }
       if (target.matches("[data-ready-boost-kind][data-boost-field]")) {
+        const fanId = target.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const readyCard = src.cards.find(c => c.id === target.dataset.readyCardId);
+        const readyCard = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === target.dataset.readyCardId));
         const nested = this.getNestedReadyCard(readyCard, target.dataset.readyBoostKind, target.dataset.nestedId);
         const boost = nested && (nested.boosts || []).find(b => b.id === target.dataset.boostId);
         if (!boost) return;
@@ -1098,9 +1108,10 @@ window.AvantyureLinks = {
         this.renderFan(); save(); status("Карта удалена из веера");
         return;
       }
-      const fanCard = e.target.closest(".fan-card[data-fan-id]");
-      if (fanCard) {
-        this.state.inspectedFanId = fanCard.dataset.fanId;
+      const fanInspectBtn = e.target.closest("[data-fan-inspect]");
+      if (fanInspectBtn) {
+        e.stopPropagation();
+        this.state.inspectedFanId = fanInspectBtn.dataset.fanInspect;
         this.renderFan();
         return;
       }
@@ -1115,11 +1126,10 @@ window.AvantyureLinks = {
         e.stopPropagation();
         const src = this.getActiveSource();
         if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const card = src.cards.find(c => c.id === createFormBtn.dataset.readyCreateForm);
+        const card = (src.cards || []).find(c => c.id === createFormBtn.dataset.readyCreateForm);
         if (!card || card.improvBound) return;
         card.form = this.createImprovCard("forms", 1);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Создана форма внутри связки");
+        this.renderSourceOverlay(); save(); status("Создана форма внутри связки");
         return;
       }
       const createEffectBtn = e.target.closest("[data-ready-create-effect]");
@@ -1127,63 +1137,66 @@ window.AvantyureLinks = {
         e.stopPropagation();
         const src = this.getActiveSource();
         if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const card = src.cards.find(c => c.id === createEffectBtn.dataset.readyCreateEffect);
+        const card = (src.cards || []).find(c => c.id === createEffectBtn.dataset.readyCreateEffect);
         if (!card || card.improvBound) return;
         card.effects.push(this.createImprovCard("effects", card.effects.length + 1));
-        this.renderSourceOverlay(); this.renderView(); save(); status("Создан эффект внутри связки");
+        this.renderSourceOverlay(); save(); status("Создан эффект внутри связки");
         return;
       }
       const clearFormBtn = e.target.closest("[data-ready-clear-form]");
       if (clearFormBtn) {
         e.stopPropagation();
+        const fanId = clearFormBtn.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const card = src.cards.find(c => c.id === clearFormBtn.dataset.readyClearForm);
+        const card = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === clearFormBtn.dataset.readyClearForm));
         if (!card) return;
         card.form = null;
-        this.renderSourceOverlay(); this.renderView(); save(); status("Форма удалена");
+        this.renderSourceOverlay(); this.renderFan(); save(); status("Форма удалена");
         return;
       }
       const remReadyEffectBtn = e.target.closest("[data-ready-remove-effect]");
       if (remReadyEffectBtn) {
         e.stopPropagation();
+        const fanId = remReadyEffectBtn.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const card = src.cards.find(c => c.id === remReadyEffectBtn.dataset.readyRemoveEffect);
+        const card = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === remReadyEffectBtn.dataset.readyRemoveEffect));
         if (!card) return;
-        card.effects = card.effects.filter(ef => ef.id !== remReadyEffectBtn.dataset.effectId);
-        this.renderSourceOverlay(); this.renderView(); save(); status("Эффект удалён");
+        card.effects = (card.effects || []).filter(ef => ef.id !== remReadyEffectBtn.dataset.effectId);
+        this.renderSourceOverlay(); this.renderFan(); save(); status("Эффект удалён");
         return;
       }
       const addReadyBoostBtn = e.target.closest("[data-ready-add-boost]");
       if (addReadyBoostBtn) {
         e.stopPropagation();
+        const fanId = addReadyBoostBtn.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const readyCard = src.cards.find(c => c.id === addReadyBoostBtn.dataset.readyCardId);
+        const readyCard = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === addReadyBoostBtn.dataset.readyCardId));
         if (!readyCard || readyCard.improvBound) return;
         const nested = this.getNestedReadyCard(readyCard, addReadyBoostBtn.dataset.readyAddBoost, addReadyBoostBtn.dataset.nestedId);
         if (!nested) return;
         nested.boosts = this.normalizeBoosts(nested.boosts);
         nested.boosts.push(this.createBoostItem());
-        this.renderSourceOverlay(); save(); status("Добавлено усиление");
+        this.renderSourceOverlay(); this.renderFan(); save(); status("Добавлено усиление");
         return;
       }
       const remReadyBoostBtn = e.target.closest("[data-ready-remove-boost]");
       if (remReadyBoostBtn) {
         e.stopPropagation();
+        const fanId = remReadyBoostBtn.dataset.fanCardId;
         const src = this.getActiveSource();
-        if (!src) return;
-        src.cards = (src.cards || []).map((c, i) => this.normalizeReadyCard(c, i + 1));
-        const readyCard = src.cards.find(c => c.id === remReadyBoostBtn.dataset.readyCardId);
+        const readyCard = fanId
+          ? (this.state.fanCards || []).find(c => c.fanId === fanId)
+          : (src && (src.cards || []).find(c => c.id === remReadyBoostBtn.dataset.readyCardId));
         const nested = this.getNestedReadyCard(readyCard, remReadyBoostBtn.dataset.readyRemoveBoost, remReadyBoostBtn.dataset.nestedId);
         if (!nested) return;
         nested.boosts = (nested.boosts || []).filter(b => b.id !== remReadyBoostBtn.dataset.boostId);
-        this.renderSourceOverlay(); save(); status("Усиление удалено");
+        this.renderSourceOverlay(); this.renderFan(); save(); status("Усиление удалено");
         return;
       }
       const addBoostBtn = e.target.closest("[data-add-boost]");
