@@ -15,11 +15,29 @@ window.SHEET1_HTML = `
       <section class="box">
         <span class="box-title">Прочие владения</span>
         <div class="prof-split">
-          <textarea class="field field--underlay sm" data-key="prof_armor_weapons" placeholder="Доспехи и оружие" style="height:110px;"></textarea>
-          <textarea class="field field--underlay sm" data-key="prof_competencies" placeholder="Компетенции" style="height:110px;"></textarea>
+          <div class="sub-frame">
+            <div class="prof-frame-head">
+              <span class="prof-frame-title">Доспехи и оружие</span>
+              <button type="button" class="prof-add-btn" data-prof-add="gear" title="Добавить доспех или оружие">+</button>
+            </div>
+            <div id="gearList" class="prof-custom-list"></div>
+          </div>
+
+          <div class="sub-frame">
+            <div class="prof-frame-head">
+              <span class="prof-frame-title">Компетенции</span>
+              <button type="button" class="prof-add-btn" data-prof-add="competencies" title="Добавить компетенцию">+</button>
+            </div>
+            <div id="competenciesList" class="prof-custom-list"></div>
+          </div>
         </div>
-        <div style="margin-top:6px;">
-          <textarea class="field field--underlay sm" data-key="languages" placeholder="Языки" style="height:56px;"></textarea>
+
+        <div class="sub-frame" style="margin-top:6px;">
+          <div class="prof-frame-head">
+            <span class="prof-frame-title">Языки</span>
+            <button type="button" class="prof-add-btn" data-prof-add="languages" title="Добавить язык">+</button>
+          </div>
+          <div id="languagesList" class="prof-custom-list"></div>
         </div>
       </section>
     </div>
@@ -207,13 +225,200 @@ window.AvantyureSheet1 = {
     { key: "sk_persuasion", label: "УБЕЖДЕНИЕ" }
   ],
 
-  mount(container, profSvgs) {
+  profSvgs: null,
+  hooks: null,
+  customData: {
+    gear: [],
+    competencies: [],
+    languages: []
+  },
+
+  mount(container, profSvgs, hooks) {
     if (!container) return;
+    this.profSvgs = profSvgs || {};
+    this.hooks = hooks || {};
     container.innerHTML = window.SHEET1_HTML;
-    this.renderStats(profSvgs);
-    this.renderSkills(profSvgs);
+    this.renderStats(this.profSvgs);
+    this.renderSkills(this.profSvgs);
     this.renderAttacks();
     this.renderResources();
+    this.renderCustomLists();
+    this.bindCustomEvents();
+  },
+
+  uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  },
+
+  escapeAttr(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  },
+
+  exportCustomData() {
+    return {
+      gear: (this.customData.gear || []).map(x => ({ id: x.id, name: x.name || "" })),
+      competencies: (this.customData.competencies || []).map(x => ({
+        id: x.id,
+        name: x.name || "",
+        prof: Number(x.prof) || 0
+      })),
+      languages: (this.customData.languages || []).map(x => ({
+        id: x.id,
+        name: x.name || "",
+        level: Math.max(1, Math.min(5, Number(x.level) || 1))
+      }))
+    };
+  },
+
+  importCustomData(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    this.customData = {
+      gear: Array.isArray(src.gear) ? src.gear.map((x, i) => ({
+        id: x.id || ("gear_" + i),
+        name: typeof x.name === "string" ? x.name : ""
+      })) : [],
+      competencies: Array.isArray(src.competencies) ? src.competencies.map((x, i) => ({
+        id: x.id || ("comp_" + i),
+        name: typeof x.name === "string" ? x.name : "",
+        prof: Math.max(0, Math.min(3, Number(x.prof) || 0))
+      })) : [],
+      languages: Array.isArray(src.languages) ? src.languages.map((x, i) => ({
+        id: x.id || ("lang_" + i),
+        name: typeof x.name === "string" ? x.name : "",
+        level: Math.max(1, Math.min(5, Number(x.level) || 1))
+      })) : []
+    };
+    this.renderCustomLists();
+  },
+
+  renderCustomLists() {
+    const gearEl = document.getElementById("gearList");
+    const compEl = document.getElementById("competenciesList");
+    const langEl = document.getElementById("languagesList");
+
+    if (gearEl) {
+      gearEl.innerHTML = (this.customData.gear || []).map(item => `
+        <div class="prof-custom-row" data-custom-row="gear" data-id="${this.escapeAttr(item.id)}">
+          <input type="text" class="prof-custom-input" data-custom-name="gear" data-id="${this.escapeAttr(item.id)}" value="${this.escapeAttr(item.name)}" placeholder="Доспех / оружие" />
+          <button type="button" class="prof-del-btn" data-custom-del="gear" data-id="${this.escapeAttr(item.id)}" title="Удалить">×</button>
+        </div>
+      `).join("");
+    }
+
+    if (compEl) {
+      const svgs = this.profSvgs || {};
+      compEl.innerHTML = (this.customData.competencies || []).map(item => {
+        const prof = Math.max(0, Math.min(3, Number(item.prof) || 0));
+        return `
+          <div class="prof-custom-row" data-custom-row="competencies" data-id="${this.escapeAttr(item.id)}">
+            <input type="text" class="prof-custom-input" data-custom-name="competencies" data-id="${this.escapeAttr(item.id)}" value="${this.escapeAttr(item.name)}" placeholder="Компетенция" />
+            <button type="button" class="prof-toggle" data-custom-prof-id="${this.escapeAttr(item.id)}" data-prof-state="${prof}" aria-label="${this.escapeAttr(item.name || "Компетенция")}" title="Владение">${svgs[prof] || ""}</button>
+            <button type="button" class="prof-del-btn" data-custom-del="competencies" data-id="${this.escapeAttr(item.id)}" title="Удалить">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (langEl) {
+      langEl.innerHTML = (this.customData.languages || []).map(item => {
+        const lvl = Math.max(1, Math.min(5, Number(item.level) || 1));
+        return `
+          <div class="prof-custom-row" data-custom-row="languages" data-id="${this.escapeAttr(item.id)}">
+            <input type="text" class="prof-custom-input" data-custom-name="languages" data-id="${this.escapeAttr(item.id)}" value="${this.escapeAttr(item.name)}" placeholder="Язык" />
+            <input type="number" class="lang-level-input" data-lang-level-id="${this.escapeAttr(item.id)}" min="1" max="5" step="1" value="${lvl}" title="Уровень владения (1–5)" />
+            <button type="button" class="prof-del-btn" data-custom-del="languages" data-id="${this.escapeAttr(item.id)}" title="Удалить">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+  },
+
+  bindCustomEvents() {
+    if (this._bound) return;
+    this._bound = true;
+    const save = () => this.hooks?.onSave && this.hooks.onSave();
+
+    document.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-prof-add]");
+      if (addBtn) {
+        const kind = addBtn.dataset.profAdd;
+        if (kind === "gear") {
+          this.customData.gear.push({ id: this.uid("gear"), name: "" });
+        } else if (kind === "competencies") {
+          this.customData.competencies.push({ id: this.uid("comp"), name: "", prof: 0 });
+        } else if (kind === "languages") {
+          this.customData.languages.push({ id: this.uid("lang"), name: "", level: 1 });
+        }
+        this.renderCustomLists();
+        save();
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-custom-del]");
+      if (delBtn) {
+        const kind = delBtn.dataset.customDel;
+        const id = delBtn.dataset.id;
+        if (Array.isArray(this.customData[kind])) {
+          this.customData[kind] = this.customData[kind].filter(x => x.id !== id);
+          this.renderCustomLists();
+          save();
+        }
+        return;
+      }
+
+      const profBtn = e.target.closest("[data-custom-prof-id]");
+      if (profBtn) {
+        const id = profBtn.dataset.customProfId;
+        const item = (this.customData.competencies || []).find(x => x.id === id);
+        if (item) {
+          item.prof = ((Number(item.prof) || 0) + 1) % 4;
+          this.renderCustomLists();
+          save();
+        }
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      const t = e.target;
+      if (!t) return;
+      if (t.matches("[data-custom-name]")) {
+        const kind = t.dataset.customName;
+        const id = t.dataset.id;
+        const item = (this.customData[kind] || []).find(x => x.id === id);
+        if (item) { item.name = t.value; save(); }
+        return;
+      }
+      if (t.matches("[data-lang-level-id]")) {
+        const id = t.dataset.langLevelId;
+        const item = (this.customData.languages || []).find(x => x.id === id);
+        if (item) {
+          const digits = String(t.value).replace(/\D+/g, "");
+          if (digits === "") return;
+          const clamped = Math.max(1, Math.min(5, parseInt(digits, 10)));
+          item.level = clamped;
+          t.value = String(clamped);
+          save();
+        }
+      }
+    });
+
+    document.addEventListener("blur", (e) => {
+      const t = e.target;
+      if (!t || !t.matches("[data-lang-level-id]")) return;
+      const id = t.dataset.langLevelId;
+      const item = (this.customData.languages || []).find(x => x.id === id);
+      if (item) {
+        const num = parseInt(String(t.value).replace(/\D+/g, ""), 10);
+        const clamped = Number.isNaN(num) ? 1 : Math.max(1, Math.min(5, num));
+        item.level = clamped;
+        t.value = String(clamped);
+        save();
+      }
+    }, true);
   },
 
   renderStats(profSvgs) {
