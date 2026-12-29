@@ -421,11 +421,11 @@ window.AvantyureLinks = {
       : `<div class="ready-slot-empty" style="grid-column:1/-1;">${allowCreateNested ? "Эффекты не добавлены" : "Перетащите эффекты из импровизаций"}</div>`;
 
     const delBtnHtml = isFan
-      ? `<button type="button" class="com-card__del" data-fan-remove="${this.escapeAttr(card.fanId)}" title="Удалить из веера">×</button>`
+      ? `<button type="button" class="fan-card__remove-badge" data-fan-remove="${this.escapeAttr(card.fanId)}" title="Убрать карточку">✕</button>`
       : `<button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>`;
 
     const inspectBtnHtml = isFan
-      ? `<button type="button" class="fan-card__inspect-btn" data-fan-inspect="${this.escapeAttr(card.fanId)}" title="Приблизить">🔍</button>`
+      ? `<button type="button" class="fan-card__inspect-btn" data-fan-inspect="${this.escapeAttr(card.fanId)}" title="Развернуть">⤢</button>`
       : "";
 
     return `
@@ -486,7 +486,7 @@ window.AvantyureLinks = {
         inspectOverlay.classList.add("is-open");
         inspectOverlay.setAttribute("aria-hidden", "false");
         inspectTitle.textContent = inspected.title || "Связка";
-        inspectBody.innerHTML = this.renderReadyCardHtml(inspected, 0, { isFan: true, fanDropTarget: true, fanTotal: 1 });
+        inspectBody.innerHTML = this.renderReadyCardHtml(inspected, 0, { isFan: false, fanDropTarget: true });
       } else {
         inspectOverlay.classList.remove("is-open");
         inspectOverlay.setAttribute("aria-hidden", "true");
@@ -773,7 +773,6 @@ window.AvantyureLinks = {
     const save = () => this.hooks.onSave && this.hooks.onSave();
     const status = (msg) => this.hooks.onStatus && this.hooks.onStatus(msg);
 
-    // Сохранение ширины карточек при ресайзе мышкой
     if (typeof ResizeObserver !== "undefined") {
       this._resizeObserver = new ResizeObserver((entries) => {
         let changed = false;
@@ -854,7 +853,6 @@ window.AvantyureLinks = {
       const src = cls && (cls.sources || []).find(s => s.id === payload.sourceId);
       if (!src) return;
 
-      // 1. Перетаскивание формы или эффекта в существующую готовую связку (в источнике или в веере)
       const targetInfo = this.findReadyTarget(e.target, src);
       if (targetInfo && (payload.dragType === "forms" || payload.dragType === "effects")) {
         e.preventDefault();
@@ -875,7 +873,6 @@ window.AvantyureLinks = {
         }
       }
 
-      // 2. Перенос за пределы окна источника
       const modal = e.target.closest(".source-modal");
       const overlay = document.getElementById("sourceOverlay");
       const outsideModal = !modal && (e.target.closest("#linksFan") || (overlay && overlay.classList.contains("is-open")));
@@ -1115,7 +1112,14 @@ window.AvantyureLinks = {
         this.renderFan();
         return;
       }
-      if (e.target.closest("#btnCloseFanInspect") || e.target.id === "fanInspectOverlay") {
+      const fanCard = e.target.closest("#linksFanCards .fan-card--full[data-fan-card-id]");
+      if (fanCard && !e.target.closest("input, textarea, select, button")) {
+        e.stopPropagation();
+        this.state.inspectedFanId = fanCard.dataset.fanCardId;
+        this.renderFan();
+        return;
+      }
+      if (e.target.closest("#btnCloseFanInspect") || (e.target.id === "fanInspectOverlay" && !e.target.closest(".fan-inspect-modal"))) {
         this.state.inspectedFanId = null;
         this.renderFan();
         return;
@@ -1339,6 +1343,13 @@ window.AvantyureLinks = {
         const id = removeImprovBtn.dataset.cardId;
         src[kind] = (src[kind] || []).filter(c => c.id !== id);
         this.renderSourceOverlay(); this.renderView(); save(); status("Карточка удалена");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.state.inspectedFanId) {
+        this.state.inspectedFanId = null;
+        this.renderFan();
       }
     });
   }
