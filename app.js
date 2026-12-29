@@ -118,6 +118,7 @@
     if (num === 3 && window.AvantyureLinks) {
       window.AvantyureLinks.renderView();
     }
+    window.AvantyureLinks?.syncDockVisibility?.();
     setStatus(num === 1 ? "Открыт Лист 1" : num === 2 ? "Открыт Лист 2" : "Открыт раздел «Связки»");
   };
 
@@ -167,7 +168,12 @@
     getFields().forEach(el => { el.value = ""; });
     getProfButtons().forEach(btn => setProfState(btn, 0));
     window.AvantyureSheet1?.importCustomData({ gear: [], competencies: [], languages: [] });
-    window.AvantyureLinks?.importState({ classes: [], activeClassId: null, activeSourceId: null });
+    window.AvantyureLinks?.importState({
+      classes: [],
+      activeClassId: null,
+      activeSourceId: null,
+      dock: { collapsed: false, mode: null, readyCard: null, form: null, effects: [] }
+    });
     window.AvantyureSheet1?.syncAllModifiers();
     setStatus("Поля очищены");
   };
@@ -219,4 +225,5 @@
   initOxDrawer();
   loadData();
   window.AvantyureSheet1?.syncAllModifiers();
+  window.AvantyureLinks?.syncDockVisibility?.();
 })();
