@@ -26,9 +26,17 @@ window.SOURCE_OVERLAY_HTML = `
     <div class="source-modal__bar">
       <div class="source-modal__title-group">
         <input type="text" id="sourceModalName" class="source-modal__name" placeholder="Название источника" />
-        <button type="button" id="btnCreateLinkCard" class="active">+ Создать связку</button>
+        <span id="sourceModeActions" class="source-mode-group"></span>
       </div>
       <button type="button" id="btnCloseSourceOverlay">✕ Закрыть</button>
+    </div>
+
+    <div class="source-modal__mode-bar">
+      <span>Тип связок:</span>
+      <div class="source-mode-group">
+        <button type="button" id="btnModeReady" data-source-mode="ready">Готовые связки</button>
+        <button type="button" id="btnModeImprov" data-source-mode="improv">Импровизированные связки</button>
+      </div>
     </div>
 
     <div class="source-modal__res-box">
@@ -41,7 +49,7 @@ window.SOURCE_OVERLAY_HTML = `
 
     <textarea id="sourceModalNotes" class="source-modal__notes" placeholder="Описание или условие источника..."></textarea>
 
-    <div id="sourceLinksGrid" class="links-cards-grid"></div>
+    <div id="sourceModeContent"></div>
   </div>
 `;
 
@@ -73,8 +81,11 @@ window.AvantyureLinks = {
       id: "src_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
       name: "Источник " + index,
       resourceKey: "res1",
+      linkMode: null,
       notes: "",
-      cards: []
+      cards: [],
+      forms: [],
+      effects: []
     };
   },
 
@@ -86,6 +97,38 @@ window.AvantyureLinks = {
       power: "+1",
       body: ""
     };
+  },
+
+  createImprovCard(kind, index) {
+    const label = kind === "forms" ? "Форма" : "Эффект";
+    return {
+      id: (kind === "forms" ? "frm_" : "eff_") + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      title: `${label} ${index}`,
+      rows: [
+        ["", ""],
+        ["", ""],
+        ["", ""]
+      ],
+      body: ""
+    };
+  },
+
+  normalizeImprovList(rawList, kind) {
+    if (!Array.isArray(rawList)) return [];
+    const label = kind === "forms" ? "Форма" : "Эффект";
+    return rawList.map((item, idx) => {
+      const rows = Array.isArray(item?.rows) ? item.rows : [];
+      const normalizedRows = [0, 1, 2].map(r => {
+        const pair = Array.isArray(rows[r]) ? rows[r] : [];
+        return [String(pair[0] ?? ""), String(pair[1] ?? "")];
+      });
+      return {
+        id: item?.id || `${kind}_${idx}`,
+        title: typeof item?.title === "string" ? item.title : `${label} ${idx + 1}`,
+        rows: normalizedRows,
+        body: typeof item?.body === "string" ? item.body : ""
+      };
+    });
   },
 
   escapeAttr(val) {
@@ -128,8 +171,11 @@ window.AvantyureLinks = {
           id: s.id,
           name: s.name,
           resourceKey: s.resourceKey || "res1",
+          linkMode: s.linkMode === "ready" || s.linkMode === "improv" ? s.linkMode : null,
           notes: s.notes || "",
-          cards: Array.isArray(s.cards) ? s.cards : []
+          cards: Array.isArray(s.cards) ? s.cards : [],
+          forms: this.normalizeImprovList(s.forms, "forms"),
+          effects: this.normalizeImprovList(s.effects, "effects")
         })) : []
       })),
       activeClassId: this.state.activeClassId,
@@ -146,8 +192,11 @@ window.AvantyureLinks = {
           id: s.id || ("src_" + idx + "_" + sIdx),
           name: typeof s.name === "string" ? s.name : ("Источник " + (sIdx + 1)),
           resourceKey: s.resourceKey || "res1",
+          linkMode: s.linkMode === "ready" || s.linkMode === "improv" ? s.linkMode : null,
           notes: typeof s.notes === "string" ? s.notes : "",
-          cards: Array.isArray(s.cards) ? s.cards : []
+          cards: Array.isArray(s.cards) ? s.cards : [],
+          forms: this.normalizeImprovList(s.forms, "forms"),
+          effects: this.normalizeImprovList(s.effects, "effects")
         })) : []
       }));
       this.state.activeClassId = rawLinks.activeClassId || null;
@@ -194,6 +243,39 @@ window.AvantyureLinks = {
     }
   },
 
+  renderImprovCards(list, kind, sourceName, emptyText) {
+    const cards = Array.isArray(list) ? list : [];
+    if (!cards.length) {
+      return `<p class="class-page__placeholder" style="grid-column:1/-1;">${emptyText}</p>`;
+    }
+    return cards.map(card => {
+      const rows = Array.isArray(card.rows) ? card.rows : [["", ""], ["", ""], ["", ""]];
+      const rowsHtml = [0, 1, 2].map(r => {
+        const pair = Array.isArray(rows[r]) ? rows[r] : ["", ""];
+        return `
+          <tr>
+            <td><input type="text" class="com-card__cell" data-improv-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="0" value="${this.escapeAttr(pair[0] ?? "")}" /></td>
+            <td><input type="text" class="com-card__cell" data-improv-kind="${kind}" data-card-id="${this.escapeAttr(card.id)}" data-row="${r}" data-col="1" value="${this.escapeAttr(pair[1] ?? "")}" /></td>
+          </tr>
+        `;
+      }).join("");
+      return `
+        <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
+          <div class="com-card__ribbon" style="justify-content:flex-end;">
+            <button type="button" class="com-card__del" data-remove-improv="${kind}" data-card-id="${this.escapeAttr(card.id)}" title="Удалить">×</button>
+          </div>
+          <input type="text" class="com-card__title" data-improv-kind="${kind}" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название" />
+          <table class="com-card__table"><tbody>${rowsHtml}</tbody></table>
+          <textarea class="com-card__body" data-improv-kind="${kind}" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
+          <div class="com-card__footer">
+            <span>${this.escapeAttr(sourceName || "Источник")}</span>
+            <span>Наведите для чтения</span>
+          </div>
+        </article>
+      `;
+    }).join("");
+  },
+
   renderSourceOverlay() {
     const overlay = document.getElementById("sourceOverlay");
     const src = this.getActiveSource();
@@ -203,35 +285,82 @@ window.AvantyureLinks = {
       return;
     }
     overlay.classList.add("is-open");
+
     const nameInp = document.getElementById("sourceModalName");
     const notesInp = document.getElementById("sourceModalNotes");
-    const cardsGrid = document.getElementById("sourceLinksGrid");
+    const actionsEl = document.getElementById("sourceModeActions");
+    const contentEl = document.getElementById("sourceModeContent");
+    const btnReady = document.getElementById("btnModeReady");
+    const btnImprov = document.getElementById("btnModeImprov");
+
     if (nameInp && document.activeElement !== nameInp) nameInp.value = src.name || "";
     if (notesInp && document.activeElement !== notesInp) notesInp.value = src.notes || "";
     this.syncResourceWidgets();
 
-    const cards = Array.isArray(src.cards) ? src.cards : [];
-    if (!cards.length) {
-      cardsGrid.innerHTML = `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`;
+    const mode = src.linkMode === "ready" || src.linkMode === "improv" ? src.linkMode : null;
+    btnReady?.classList.toggle("active", mode === "ready");
+    btnImprov?.classList.toggle("active", mode === "improv");
+
+    if (!mode) {
+      if (actionsEl) actionsEl.innerHTML = "";
+      if (contentEl) {
+        contentEl.innerHTML = `<div class="source-mode-placeholder">Выберите «Тип связок» выше: «Готовые связки» или «Импровизированные связки».</div>`;
+      }
       return;
     }
-    cardsGrid.innerHTML = cards.map(card => `
-      <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
-        <div class="com-card__ribbon" style="justify-content:flex-end;">
-          <button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>
+
+    if (mode === "ready") {
+      if (actionsEl) {
+        actionsEl.innerHTML = `<button type="button" id="btnCreateLinkCard" class="active">+ Создать связку</button>`;
+      }
+      const cards = Array.isArray(src.cards) ? src.cards : [];
+      const cardsHtml = !cards.length
+        ? `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`
+        : cards.map(card => `
+            <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
+              <div class="com-card__ribbon" style="justify-content:flex-end;">
+                <button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>
+              </div>
+              <input type="text" class="com-card__title" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название связки" />
+              <div class="com-card__tag-row">
+                <input type="text" class="com-card__tag" data-card-field="tag" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.tag)}" placeholder="Тег / условие" />
+                <input type="text" class="com-card__power" data-card-field="power" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.power)}" placeholder="+1" />
+              </div>
+              <textarea class="com-card__body" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Эффект, триггер или связь...">${this.escapeAttr(card.body)}</textarea>
+              <div class="com-card__footer">
+                <span>${this.escapeAttr(src.name || "Источник")}</span>
+                <span>Наведите для чтения</span>
+              </div>
+            </article>
+          `).join("");
+      if (contentEl) {
+        contentEl.innerHTML = `<div id="sourceLinksGrid" class="links-cards-grid">${cardsHtml}</div>`;
+      }
+      return;
+    }
+
+    if (actionsEl) {
+      actionsEl.innerHTML = `
+        <button type="button" id="btnAddFormCard" class="active">+ Добавить форму</button>
+        <button type="button" id="btnAddEffectCard" class="active">+ Добавить эффект</button>
+      `;
+    }
+    const formsHtml = this.renderImprovCards(src.forms, "forms", src.name, "Форм пока нет. Нажмите «+ Добавить форму».");
+    const effectsHtml = this.renderImprovCards(src.effects, "effects", src.name, "Эффектов пока нет. Нажмите «+ Добавить эффект».");
+    if (contentEl) {
+      contentEl.innerHTML = `
+        <div class="improv-columns">
+          <section class="improv-column">
+            <h3 class="improv-column__title">Формы</h3>
+            <div id="improvFormsGrid" class="improv-cards-grid">${formsHtml}</div>
+          </section>
+          <section class="improv-column">
+            <h3 class="improv-column__title">Эффекты</h3>
+            <div id="improvEffectsGrid" class="improv-cards-grid">${effectsHtml}</div>
+          </section>
         </div>
-        <input type="text" class="com-card__title" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название связки" />
-        <div class="com-card__tag-row">
-          <input type="text" class="com-card__tag" data-card-field="tag" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.tag)}" placeholder="Тег / условие" />
-          <input type="text" class="com-card__power" data-card-field="power" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.power)}" placeholder="+1" />
-        </div>
-        <textarea class="com-card__body" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Эффект, триггер или связь...">${this.escapeAttr(card.body)}</textarea>
-        <div class="com-card__footer">
-          <span>${this.escapeAttr(src.name || "Источник")}</span>
-          <span>Наведите для чтения</span>
-        </div>
-      </article>
-    `).join("");
+      `;
+    }
   },
 
   renderView() {
@@ -262,6 +391,9 @@ window.AvantyureLinks = {
             const resVal = resValEl ? resValEl.value : "0";
             const initials = (src.name || "И").trim().slice(0, 2).toUpperCase();
             const selectHtml = opts.map(o => `<option value="${o.key}" ${o.key === resKey ? "selected" : ""}>${this.escapeAttr(o.name)}</option>`).join("");
+            const countText = src.linkMode === "improv"
+              ? `Форм: ${(src.forms || []).length} · Эффектов: ${(src.effects || []).length}`
+              : `Связок: ${(src.cards || []).length}`;
             return `
               <div class="source-tile" data-source-id="${this.escapeAttr(src.id)}" title="Открыть источник поверх класса">
                 <button type="button" class="source-remove" data-remove-source="${this.escapeAttr(src.id)}" title="Удалить источник">×</button>
@@ -274,7 +406,7 @@ window.AvantyureLinks = {
                   <input type="text" class="source-tile__val" data-source-res-val="${resKey}" data-source-id="${this.escapeAttr(src.id)}" value="${this.escapeAttr(resVal)}" placeholder="0" />
                 </div>
                 <div class="source-tile__meta">
-                  <span>Связок: ${(src.cards || []).length}</span>
+                  <span>${countText}</span>
                   <span>Открыть ↗</span>
                 </div>
               </div>
@@ -403,6 +535,27 @@ window.AvantyureLinks = {
         const src = this.getActiveSource();
         const card = src && (src.cards || []).find(c => c.id === target.dataset.cardId);
         if (card) { card[target.dataset.cardField] = target.value; save(); }
+        return;
+      }
+      if (target.matches("[data-improv-kind][data-card-field]")) {
+        const src = this.getActiveSource();
+        const kind = target.dataset.improvKind;
+        const card = src && (src[kind] || []).find(c => c.id === target.dataset.cardId);
+        if (card) { card[target.dataset.cardField] = target.value; save(); }
+        return;
+      }
+      if (target.matches("[data-improv-kind][data-row][data-col]")) {
+        const src = this.getActiveSource();
+        const kind = target.dataset.improvKind;
+        const card = src && (src[kind] || []).find(c => c.id === target.dataset.cardId);
+        if (card) {
+          const r = Number(target.dataset.row);
+          const c = Number(target.dataset.col);
+          card.rows = Array.isArray(card.rows) ? card.rows : [["", ""], ["", ""], ["", ""]];
+          card.rows[r] = Array.isArray(card.rows[r]) ? card.rows[r] : ["", ""];
+          card.rows[r][c] = target.value;
+          save();
+        }
       }
     });
 
@@ -470,6 +623,15 @@ window.AvantyureLinks = {
         this.renderSourceOverlay(); this.renderView(); save(); status("Источник закрыт");
         return;
       }
+      const modeBtn = e.target.closest("[data-source-mode]");
+      if (modeBtn) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.linkMode = modeBtn.dataset.sourceMode;
+        this.renderSourceOverlay(); this.renderView(); save();
+        status(src.linkMode === "ready" ? "Режим: Готовые связки" : "Режим: Импровизированные связки");
+        return;
+      }
       if (e.target.closest("#btnCreateLinkCard")) {
         const src = this.getActiveSource();
         if (!src) return;
@@ -486,6 +648,33 @@ window.AvantyureLinks = {
         const id = removeCardBtn.dataset.removeCard;
         src.cards = (src.cards || []).filter(c => c.id !== id);
         this.renderSourceOverlay(); this.renderView(); save(); status("Связка удалена");
+        return;
+      }
+      if (e.target.closest("#btnAddFormCard")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.forms = this.normalizeImprovList(src.forms, "forms");
+        src.forms.push(this.createImprovCard("forms", src.forms.length + 1));
+        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлена форма");
+        return;
+      }
+      if (e.target.closest("#btnAddEffectCard")) {
+        const src = this.getActiveSource();
+        if (!src) return;
+        src.effects = this.normalizeImprovList(src.effects, "effects");
+        src.effects.push(this.createImprovCard("effects", src.effects.length + 1));
+        this.renderSourceOverlay(); this.renderView(); save(); status("Добавлен эффект");
+        return;
+      }
+      const removeImprovBtn = e.target.closest("[data-remove-improv]");
+      if (removeImprovBtn) {
+        e.stopPropagation();
+        const src = this.getActiveSource();
+        if (!src) return;
+        const kind = removeImprovBtn.dataset.removeImprov;
+        const id = removeImprovBtn.dataset.cardId;
+        src[kind] = (src[kind] || []).filter(c => c.id !== id);
+        this.renderSourceOverlay(); this.renderView(); save(); status("Карточка удалена");
       }
     });
   }
