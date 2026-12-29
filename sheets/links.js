@@ -32,9 +32,9 @@ window.SOURCE_OVERLAY_HTML = `
     </div>
 
     <div class="source-modal__res-box">
-      <span>Ресурс с Листа 1:</span>
+      <span>Ресурс:</span>
       <select id="sourceModalResSelect"></select>
-      <span>Количество / параметр:</span>
+      <span>Количество:</span>
       <input type="text" id="sourceModalResVal" placeholder="0" style="width:92px;" />
       <span id="sourceModalResHint" style="opacity:.75;font-size:11px;"></span>
     </div>
@@ -104,7 +104,7 @@ window.AvantyureLinks = {
       const valEl = document.querySelector(`[data-key="${key}_val"]`);
       const customName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : `Ресурс ${i}`;
       const val = valEl ? valEl.value : "0";
-      list.push({ key, index: i, label: `${customName} (${val || "0"})`, name: customName, val });
+      list.push({ key, index: i, label: customName, name: customName, val });
     }
     return list;
   },
@@ -215,10 +215,9 @@ window.AvantyureLinks = {
       cardsGrid.innerHTML = `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`;
       return;
     }
-    cardsGrid.innerHTML = cards.map((card, idx) => `
+    cardsGrid.innerHTML = cards.map(card => `
       <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
-        <div class="com-card__ribbon">
-          <span>СВЯЗКА · #${idx + 1}</span>
+        <div class="com-card__ribbon" style="justify-content:flex-end;">
           <button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>
         </div>
         <input type="text" class="com-card__title" data-card-field="title" data-card-id="${this.escapeAttr(card.id)}" value="${this.escapeAttr(card.title)}" placeholder="Название связки" />
@@ -466,7 +465,7 @@ window.AvantyureLinks = {
         this.renderSourceOverlay(); save(); status("Открыт источник");
         return;
       }
-      if (e.target.closest("#btnCloseSourceOverlay") || e.target.id === "sourceOverlay") {
+      if (e.target.closest("#btnCloseSourceOverlay")) {
         this.state.activeSourceId = null;
         this.renderSourceOverlay(); this.renderView(); save(); status("Источник закрыт");
         return;
