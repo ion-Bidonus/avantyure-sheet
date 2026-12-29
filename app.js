@@ -39,6 +39,9 @@
     const data = {};
     getFields().forEach(el => { data[el.dataset.key] = el.value; });
     getProfButtons().forEach(btn => { data[btn.dataset.profKey] = Number(btn.dataset.profState) || 0; });
+    if (window.AvantyureSheet1?.exportCustomData) {
+      data._customProficiencies = window.AvantyureSheet1.exportCustomData();
+    }
     if (window.AvantyureLinks) {
       data._links = window.AvantyureLinks.exportState();
     }
@@ -57,6 +60,9 @@
         setProfState(btn, data[btn.dataset.profKey]);
       }
     });
+    if (window.AvantyureSheet1?.importCustomData) {
+      window.AvantyureSheet1.importCustomData(data._customProficiencies);
+    }
     if (window.AvantyureLinks) {
       window.AvantyureLinks.importState(data._links);
     }
@@ -160,6 +166,7 @@
     localStorage.removeItem(STORAGE_KEY);
     getFields().forEach(el => { el.value = ""; });
     getProfButtons().forEach(btn => setProfState(btn, 0));
+    window.AvantyureSheet1?.importCustomData({ gear: [], competencies: [], languages: [] });
     window.AvantyureLinks?.importState({ classes: [], activeClassId: null, activeSourceId: null });
     window.AvantyureSheet1?.syncAllModifiers();
     setStatus("Поля очищены");
@@ -197,7 +204,11 @@
   }, true);
 
   // Монтирование модулей
-  window.AvantyureSheet1?.mount(document.getElementById("sheet1"), PROF_SVGS);
+  window.AvantyureSheet1?.mount(
+    document.getElementById("sheet1"),
+    PROF_SVGS,
+    { onSave: saveData, onStatus: setStatus }
+  );
   window.AvantyureSheet2?.mount(document.getElementById("sheet2"));
   window.AvantyureLinks?.mount(
     document.getElementById("sheet3"),
