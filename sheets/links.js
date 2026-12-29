@@ -374,9 +374,10 @@ window.AvantyureLinks = {
     const totalRank = this.getReadyCardRank(card);
     const allowCreateNested = !card.improvBound && !options.readOnly;
     const isFan = !!options.isFan;
-    const fanIdAttr = isFan ? `data-fan-card-id="${this.escapeAttr(card.fanId)}"` : "";
+    const fanId = rawCard?.fanId || card.id;
+    const fanIdAttr = isFan ? `data-fan-card-id="${this.escapeAttr(fanId)}"` : "";
     const dropAttr = options.fanDropTarget
-      ? `data-fan-drop-target="${this.escapeAttr(card.fanId)}"`
+      ? `data-fan-drop-target="${this.escapeAttr(fanId)}"`
       : `data-ready-drop-target="${this.escapeAttr(card.id)}"`;
 
     const widthStyle = card.customWidth ? `width: ${card.customWidth}px;` : "";
@@ -405,7 +406,7 @@ window.AvantyureLinks = {
           "forms",
           `data-ready-clear-form="${this.escapeAttr(card.id)}"`,
           allowCreateNested,
-          isFan ? card.fanId : null
+          isFan ? fanId : null
         )
       : `<div class="ready-slot-empty">${allowCreateNested ? "Форма не добавлена" : "Перетащите форму из импровизаций"}</div>`;
 
@@ -416,16 +417,16 @@ window.AvantyureLinks = {
           "effects",
           `data-ready-remove-effect="${this.escapeAttr(card.id)}" data-effect-id="${this.escapeAttr(ef.id)}"`,
           allowCreateNested,
-          isFan ? card.fanId : null
+          isFan ? fanId : null
         )).join("")
       : `<div class="ready-slot-empty" style="grid-column:1/-1;">${allowCreateNested ? "Эффекты не добавлены" : "Перетащите эффекты из импровизаций"}</div>`;
 
     const delBtnHtml = isFan
-      ? `<button type="button" class="fan-card__remove-badge" data-fan-remove="${this.escapeAttr(card.fanId)}" title="Убрать карточку">✕</button>`
+      ? `<button type="button" class="fan-card__remove-badge" data-fan-remove="${this.escapeAttr(fanId)}" title="Убрать карточку">✕</button>`
       : `<button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>`;
 
     const inspectBtnHtml = isFan
-      ? `<button type="button" class="fan-card__inspect-btn" data-fan-inspect="${this.escapeAttr(card.fanId)}" title="Развернуть">⤢</button>`
+      ? `<button type="button" class="fan-card__inspect-btn" data-fan-inspect="${this.escapeAttr(fanId)}" title="Развернуть">⤢</button>`
       : "";
 
     return `
@@ -468,10 +469,15 @@ window.AvantyureLinks = {
   },
 
   renderFan() {
+    const cards = (Array.isArray(this.state.fanCards) ? this.state.fanCards : []).map((c, i) => {
+      if (!c.fanId) c.fanId = "fan_" + i + "_" + Math.random().toString(36).slice(2, 6);
+      return c;
+    });
+    this.state.fanCards = cards;
+
     this.syncFanVisibility();
     const wrap = document.getElementById("linksFanCards");
     if (!wrap) return;
-    const cards = Array.isArray(this.state.fanCards) ? this.state.fanCards : [];
 
     wrap.innerHTML = cards.map((card, i) =>
       this.renderReadyCardHtml(card, i, { isFan: true, fanDropTarget: true, fanTotal: cards.length })
@@ -1098,11 +1104,28 @@ window.AvantyureLinks = {
     document.addEventListener("click", (e) => {
       const fanDelBtn = e.target.closest("[data-fan-remove]");
       if (fanDelBtn) {
+        e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         const fanId = fanDelBtn.dataset.fanRemove;
-        this.state.fanCards = (this.state.fanCards || []).filter(c => c.fanId !== fanId);
-        if (this.state.inspectedFanId === fanId) this.state.inspectedFanId = null;
-        this.renderFan(); save(); status("Карта удалена из веера");
+        const cardEl = fanDelBtn.closest("[data-fan-card-id]");
+        const targetId = fanId || (cardEl && cardEl.dataset.fanCardId);
+        const fanList = Array.isArray(this.state.fanCards) ? this.state.fanCards : [];
+        const domCards = Array.from(document.querySelectorAll("#linksFanCards > [data-fan-card-id]"));
+        const domIndex = cardEl ? domCards.indexOf(cardEl) : -1;
+
+        this.state.fanCards = fanList.filter((c, idx) => {
+          if (targetId && c.fanId === targetId) return false;
+          if (!targetId && domIndex >= 0 && idx === domIndex) return false;
+          return true;
+        });
+
+        if (this.state.inspectedFanId === targetId) {
+          this.state.inspectedFanId = null;
+        }
+        this.renderFan();
+        save();
+        status("Карта удалена из веера");
         return;
       }
       const fanInspectBtn = e.target.closest("[data-fan-inspect]");
