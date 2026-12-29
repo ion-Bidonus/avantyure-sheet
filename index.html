@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Avantyure — Лист персонажа (чистая база)</title>
+  <title>Avantyure — Лист персонажа (чистая база v21)</title>
   <style>
     :root {
       --bg: #1b1714;
@@ -15,7 +15,6 @@
       --line: #3a3128;
       --field-ink: #19120c;
       --underlay: rgba(255, 250, 238, 0.46);
-      --underlay-strong: rgba(255, 250, 238, 0.68);
       --skill-blue: #2458a6;
     }
     * { box-sizing: border-box; }
@@ -166,7 +165,10 @@
       border: 1.5px solid var(--line);
       border-radius: 4px;
       padding: 14px 8px 8px;
-      background: rgba(255,252,244,0.14);
+      background: transparent;
+    }
+    .box--underlay {
+      background: var(--underlay);
     }
     .box-title {
       position: absolute;
@@ -184,20 +186,6 @@
       white-space: nowrap;
     }
 
-    /* Иконки поверх сетки */
-    .icon-overlay {
-      position: relative;
-      pointer-events: none;
-      user-select: none;
-    }
-    .icon-overlay img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      mix-blend-mode: multiply;
-    }
-
     /* Характеристики 3x3 */
     .stats-grid {
       display: grid;
@@ -210,7 +198,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       padding: 6px 4px 4px;
     }
     .stat-card .bg-scroll {
@@ -229,11 +217,33 @@
       font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.02em;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .stat-label--long { font-size: 7.2px; letter-spacing: -0.04em; }
+    .stat-card .stat-mod {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68%;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-card .stat-val {
+      position: absolute;
+      bottom: 8.5%;
+      left: 50%;
+      transform: translate(-50%, 0);
+      width: 34%;
+      height: 17%;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0;
+    }
 
-    /* Навыки 3x10 */
+    /* Навыки 3x10 (с подложкой) */
     .skills-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -279,7 +289,7 @@
     }
     .skill-toggle svg { width: 100%; height: 100%; display: block; }
 
-    /* Прочие владения и языки */
+    /* Прочие владения и языки (с подложкой) */
     .prof-split {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -322,12 +332,25 @@
     .identity-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px 10px;
+      margin-bottom: 4px;
     }
     .identity-name { grid-column: 1 / -1; }
 
-    /* Защита */
+    /* Линии под слова (без коробок и белых подложек) */
+    .field-line {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1.4px solid var(--line) !important;
+      border-radius: 0 !important;
+      padding: 2px 4px 1px;
+    }
+    .field-line:focus {
+      outline: none;
+      border-bottom-color: var(--skill-blue) !important;
+    }
+
+    /* Защита (без белых подложек) */
     .defense-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -341,8 +364,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--underlay);
-      border-radius: 4px;
     }
     .def-slot img {
       position: absolute;
@@ -357,13 +378,13 @@
     .def-sub {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
     }
 
-    /* Здоровье, рассудок, кости, решимость */
+    /* Здоровье, рассудок, кости, решимость (без белых подложек) */
     .vitals-grid {
       display: grid;
-      grid-template-columns: 56px 1fr 1fr 56px;
+      grid-template-columns: 60px 1fr 1fr 60px;
       gap: 6px;
       align-items: center;
       margin-bottom: 8px;
@@ -376,8 +397,6 @@
     .dice-item {
       position: relative;
       height: 30px;
-      background: var(--underlay);
-      border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -390,15 +409,13 @@
       height: 100%;
       object-fit: contain;
       mix-blend-mode: multiply;
-      opacity: 0.45;
+      opacity: 0.55;
       pointer-events: none;
       z-index: 1;
     }
     .vital-frame {
       position: relative;
       height: 136px;
-      background: var(--underlay);
-      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -411,7 +428,7 @@
       height: calc(100% - 12px);
       object-fit: contain;
       mix-blend-mode: multiply;
-      opacity: 0.45;
+      opacity: 0.55;
       pointer-events: none;
       z-index: 1;
     }
@@ -427,11 +444,11 @@
     .tri-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
     }
 
     /* Правая колонка */
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .atk-table {
       display: grid;
       grid-template-columns: 1.4fr 0.6fr 0.85fr 1.15fr;
@@ -461,12 +478,13 @@
     .res-slot {
       position: relative;
       height: 76px;
-      background: var(--underlay);
+      border: 1px solid rgba(58,49,40,0.55);
       border-radius: 4px;
       padding: 4px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      background: transparent;
     }
     .res-slot img {
       position: absolute;
@@ -475,7 +493,7 @@
       height: 100%;
       object-fit: fill;
       mix-blend-mode: multiply;
-      opacity: 0.4;
+      opacity: 0.28;
       pointer-events: none;
       z-index: 1;
     }
@@ -485,8 +503,8 @@
       position: relative;
       z-index: 3;
       width: 100%;
-      background: var(--underlay);
-      border: 1px solid rgba(58,49,40,0.35);
+      background: transparent;
+      border: none;
       border-radius: 3px;
       color: var(--field-ink);
       font-weight: 700;
@@ -494,23 +512,22 @@
       font-size: 12px;
       resize: none;
     }
-    .field.transparent {
-      background: var(--underlay-strong);
-      width: auto;
+    .field--underlay {
+      background: var(--underlay);
+      border: 1px solid rgba(58,49,40,0.35);
     }
     .field.center { text-align: center; }
     .field.big { font-size: 18px; }
     .field.med { font-size: 14px; }
     .field.sm { font-size: 11px; }
     .field.xs { font-size: 10px; padding: 2px 3px; }
-    .field[readonly] { background: rgba(255,250,238,0.25); border-style: dashed; }
-    .field:focus { outline: 2px solid var(--accent); background: rgba(255,252,245,0.96); }
+    .field[readonly] { cursor: default; }
+    .field:focus { outline: 2px solid var(--accent); background: rgba(255,252,245,0.65); }
+    .field-line:focus { background: transparent !important; }
     .sep { position: relative; z-index: 3; font-weight: 800; pointer-events: none; }
 
-    .show-boxes .field,
-    .show-boxes .box,
-    .show-boxes .skills-grid,
-    .show-boxes .res-slot {
+    .show-boxes .box--underlay .field--underlay,
+    .show-boxes .skills-grid {
       outline: 1px dashed rgba(36, 88, 166, 0.45);
     }
 
@@ -539,7 +556,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v20 · Чистая база без PNG-каркаса</span>
+    <span id="statusText" class="status">v21 · Линии, подложки и свитки</span>
   </div>
 
   <div class="stage">
@@ -558,7 +575,7 @@
       </div>
     </aside>
 
-    <!-- Лист 1 (собран с нуля) -->
+    <!-- Лист 1 (чистая база v21) -->
     <div id="sheet1" class="sheet is-active show-boxes">
       <div class="sheet1-grid">
         <!-- Колонка 1 -->
@@ -568,19 +585,19 @@
             <div class="stats-grid" id="statsGrid"></div>
           </section>
 
-          <section class="box">
+          <section class="box box--underlay">
             <span class="box-title">Навыки</span>
             <div id="skillsGrid" class="skills-grid"></div>
           </section>
 
-          <section class="box">
+          <section class="box box--underlay">
             <span class="box-title">Прочие владения</span>
             <div class="prof-split">
-              <textarea class="field sm" data-key="prof_armor_weapons" placeholder="Доспехи и оружие" style="height:110px;"></textarea>
-              <textarea class="field sm" data-key="prof_competencies" placeholder="Компетенции" style="height:110px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="prof_armor_weapons" placeholder="Доспехи и оружие" style="height:110px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="prof_competencies" placeholder="Компетенции" style="height:110px;"></textarea>
             </div>
             <div style="margin-top:6px;">
-              <textarea class="field sm" data-key="languages" placeholder="Языки" style="height:56px;"></textarea>
+              <textarea class="field field--underlay sm" data-key="languages" placeholder="Языки" style="height:56px;"></textarea>
             </div>
           </section>
         </div>
@@ -591,22 +608,22 @@
             <div class="top-meta">
               <div class="badge-slot">
                 <img src="./assets/prof-wheel.png" alt="" />
-                <input class="field center med transparent" data-key="profBonus" placeholder="+3" style="width:44px;" />
+                <input class="field center med" data-key="profBonus" placeholder="+3" style="width:44px;" />
               </div>
               <div class="brand-mark">Avantyure</div>
               <div class="badge-slot">
                 <img src="./assets/xp-frame.png" alt="" />
-                <input class="field center big transparent" data-key="level" placeholder="1" style="width:44px;" />
+                <input class="field center big" data-key="level" placeholder="1" style="width:44px;" />
               </div>
             </div>
             <div class="identity-grid">
-              <input class="field center med identity-name" data-key="name" placeholder="Имя персонажа" />
-              <input class="field center sm" data-key="ancestry" placeholder="Родословная" />
-              <input class="field center sm" data-key="origin" placeholder="Происхождение" />
-              <input class="field center sm" data-key="profession" placeholder="Профессия" />
-              <input class="field center sm" data-key="background" placeholder="Предыстория" />
-              <input class="field center sm" data-key="className" placeholder="Класс" />
-              <input class="field center sm" data-key="subclass" placeholder="Архетип" />
+              <input class="field field-line center med identity-name" data-key="name" placeholder="Имя персонажа" />
+              <input class="field field-line center sm" data-key="ancestry" placeholder="Родословная" />
+              <input class="field field-line center sm" data-key="origin" placeholder="Происхождение" />
+              <input class="field field-line center sm" data-key="profession" placeholder="Профессия" />
+              <input class="field field-line center sm" data-key="background" placeholder="Предыстория" />
+              <input class="field field-line center sm" data-key="className" placeholder="Класс" />
+              <input class="field field-line center sm" data-key="subclass" placeholder="Архетип" />
             </div>
           </section>
 
@@ -615,20 +632,20 @@
             <div class="defense-row">
               <div class="def-slot">
                 <img src="./assets/shield-icon.png" alt="" />
-                <input class="field center med transparent" data-key="shield_bonus" placeholder="+3" style="width:46px;" />
+                <input class="field center med" data-key="shield_bonus" placeholder="+3" style="width:46px;" />
               </div>
               <div class="def-slot">
                 <img src="./assets/defense-chest-icon.png" alt="" />
-                <input class="field center med transparent" data-key="armor_pz" placeholder="14" style="width:46px;" />
+                <input class="field center med" data-key="armor_pz" placeholder="14" style="width:46px;" />
               </div>
               <div class="def-slot">
                 <img src="./assets/armor-icon.png" alt="" />
-                <input class="field center med transparent" data-key="armor_stamina" placeholder="3" style="width:46px;" />
+                <input class="field center med" data-key="armor_stamina" placeholder="3" style="width:46px;" />
               </div>
             </div>
             <div class="def-sub">
-              <input class="field center sm" data-key="shield_hp" placeholder="Прочность щита: 1/6" />
-              <input class="field center sm" data-key="armor_hp" placeholder="Прочность доспеха: 3/10" />
+              <input class="field field-line center sm" data-key="shield_hp" placeholder="Прочность щита: 1/6" />
+              <input class="field field-line center sm" data-key="armor_hp" placeholder="Прочность доспеха: 3/10" />
             </div>
           </section>
 
@@ -636,43 +653,43 @@
             <span class="box-title">Здоровье и рассудок</span>
             <div class="vitals-grid">
               <div class="dice-col">
-                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs transparent" data-key="hp_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="hp_d12_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs transparent" data-key="hp_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="hp_d10_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs transparent" data-key="hp_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="hp_d8_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs transparent" data-key="hp_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="hp_d6_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="hp_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d12_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="hp_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d10_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="hp_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d8_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="hp_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="hp_d6_max" placeholder="1" style="width:20px;" /></div>
               </div>
 
               <div class="vital-frame">
                 <img src="./assets/heart-frame.png" alt="" />
-                <input class="field center med transparent" data-key="hp_cur" placeholder="66" style="width:42px;" />
+                <input class="field center med" data-key="hp_cur" placeholder="66" style="width:42px;" />
                 <span class="sep">/</span>
-                <input class="field center med transparent" data-key="hp_max" placeholder="67" style="width:42px;" />
+                <input class="field center med" data-key="hp_max" placeholder="67" style="width:42px;" />
               </div>
 
               <div class="vital-frame">
                 <img src="./assets/sanity-frame.png" alt="" />
-                <input class="field center med transparent" data-key="sanity_cur" placeholder="66" style="width:42px;" />
+                <input class="field center med" data-key="sanity_cur" placeholder="66" style="width:42px;" />
                 <span class="sep">/</span>
-                <input class="field center med transparent" data-key="sanity_max" placeholder="67" style="width:42px;" />
+                <input class="field center med" data-key="sanity_max" placeholder="67" style="width:42px;" />
               </div>
 
               <div class="dice-col">
-                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs transparent" data-key="san_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="san_d12_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs transparent" data-key="san_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="san_d10_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs transparent" data-key="san_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="san_d8_max" placeholder="1" style="width:20px;" /></div>
-                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs transparent" data-key="san_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs transparent" data-key="san_d6_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d12.png" alt="" /><input class="field center xs" data-key="san_d12_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d12_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d10.png" alt="" /><input class="field center xs" data-key="san_d10_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d10_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d8.png" alt="" /><input class="field center xs" data-key="san_d8_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d8_max" placeholder="1" style="width:20px;" /></div>
+                <div class="dice-item"><img src="./assets/dice-d6.png" alt="" /><input class="field center xs" data-key="san_d6_cur" placeholder="1" style="width:20px;" /><span class="sep">/</span><input class="field center xs" data-key="san_d6_max" placeholder="1" style="width:20px;" /></div>
               </div>
             </div>
 
             <div class="resolve-row">
               <span>Решимость</span>
-              <input class="field center med" data-key="resolve_cur" placeholder="5" style="width:54px;" />
+              <input class="field field-line center med" data-key="resolve_cur" placeholder="5" style="width:54px;" />
             </div>
 
             <div class="tri-grid">
-              <textarea class="field sm" data-key="vulnerabilities" placeholder="Уязвимости" style="height:82px;"></textarea>
-              <textarea class="field sm" data-key="resistances" placeholder="Сопротивления" style="height:82px;"></textarea>
-              <textarea class="field sm" data-key="immunities" placeholder="Иммунитеты" style="height:82px;"></textarea>
+              <textarea class="field field-line sm" data-key="vulnerabilities" placeholder="Уязвимости" style="height:82px;"></textarea>
+              <textarea class="field field-line sm" data-key="resistances" placeholder="Сопротивления" style="height:82px;"></textarea>
+              <textarea class="field field-line sm" data-key="immunities" placeholder="Иммунитеты" style="height:82px;"></textarea>
             </div>
           </section>
         </div>
@@ -682,12 +699,12 @@
           <section class="box">
             <span class="box-title">Перемещение и чувства</span>
             <div class="two-col">
-              <textarea class="field sm" data-key="speed" placeholder="Ходьба: 30" style="height:78px;"></textarea>
-              <textarea class="field sm" data-key="senses" placeholder="Зрение, интуиция" style="height:78px;"></textarea>
+              <textarea class="field field-line sm" data-key="speed" placeholder="Ходьба: 30" style="height:78px;"></textarea>
+              <textarea class="field field-line sm" data-key="senses" placeholder="Зрение, интуиция" style="height:78px;"></textarea>
             </div>
           </section>
 
-          <section class="box">
+          <section class="box box--underlay">
             <span class="box-title">Атаки и эффекты</span>
             <div class="atk-table" id="attacksGrid">
               <div>Название</div><div class="center">Бонус</div><div class="center">Урон</div><div>Свойства</div>
@@ -700,7 +717,7 @@
               <img src="./assets/concentration-icon.png" alt="" />
               <span>Концентрация</span>
             </div>
-            <textarea class="field sm" data-key="conditions" placeholder="Состояния..." style="height:105px;"></textarea>
+            <textarea class="field field-line sm" data-key="conditions" placeholder="Состояния..." style="height:105px;"></textarea>
           </section>
 
           <section class="box">
@@ -714,18 +731,18 @@
     <!-- Лист 2 -->
     <div id="sheet2" class="sheet show-boxes">
       <div class="sheet2-grid">
-        <section class="box">
+        <section class="box box--underlay">
           <span class="box-title">Снаряжение / Багаж</span>
-          <textarea class="field" data-key="backpack" placeholder="Снаряжение / Багаж" style="height:480px;"></textarea>
+          <textarea class="field field--underlay" data-key="backpack" placeholder="Снаряжение / Багаж" style="height:480px;"></textarea>
         </section>
-        <section class="box">
+        <section class="box box--underlay">
           <span class="box-title">Внешность и личность</span>
-          <textarea class="field" data-key="appearance" placeholder="Внешность" style="height:260px;margin-bottom:10px;"></textarea>
-          <textarea class="field" data-key="personality" placeholder="Личность и религия" style="height:210px;"></textarea>
+          <textarea class="field field--underlay" data-key="appearance" placeholder="Внешность" style="height:260px;margin-bottom:10px;"></textarea>
+          <textarea class="field field--underlay" data-key="personality" placeholder="Личность и религия" style="height:210px;"></textarea>
         </section>
-        <section class="box">
+        <section class="box box--underlay">
           <span class="box-title">Эффекты и способности</span>
-          <textarea class="field" data-key="features" placeholder="Эффекты и способности" style="height:480px;"></textarea>
+          <textarea class="field field--underlay" data-key="features" placeholder="Эффекты и способности" style="height:480px;"></textarea>
         </section>
       </div>
     </div>
@@ -788,8 +805,8 @@
         <div class="stat-card">
           <img class="bg-scroll" src="./assets/stat-scroll.png" alt="" />
           <span class="stat-label ${s.long ? "stat-label--long" : ""}">${s.label}</span>
-          <input class="field center big transparent" data-key="${s.key}_mod" data-auto-mod="${s.key}" placeholder="0" readonly tabindex="-1" style="width:52px;" />
-          <input class="field center xs transparent" data-key="${s.key}_val" data-stat-val="${s.key}" type="text" inputmode="numeric" maxlength="2" placeholder="10" style="width:34px;" />
+          <input class="field center stat-mod" data-key="${s.key}_mod" data-auto-mod="${s.key}" placeholder="0" readonly tabindex="-1" />
+          <input class="field center stat-val" data-key="${s.key}_val" data-stat-val="${s.key}" type="text" inputmode="numeric" maxlength="2" placeholder="10" />
         </div>
       `).join("");
     }
@@ -810,10 +827,10 @@
       if (!grid) return;
       for (let i = 1; i <= 6; i++) {
         grid.insertAdjacentHTML("beforeend", `
-          <input class="field xs" data-key="atk${i}_name" />
-          <input class="field center xs" data-key="atk${i}_bon" />
-          <input class="field center xs" data-key="atk${i}_dmg" />
-          <input class="field xs" data-key="atk${i}_prop" />
+          <input class="field field--underlay xs" data-key="atk${i}_name" />
+          <input class="field field--underlay center xs" data-key="atk${i}_bon" />
+          <input class="field field--underlay center xs" data-key="atk${i}_dmg" />
+          <input class="field field--underlay xs" data-key="atk${i}_prop" />
         `);
       }
     }
@@ -826,8 +843,8 @@
         html += `
           <div class="res-slot">
             <img src="./assets/resource-frame.png" alt="" />
-            <input class="field center xs transparent" data-key="res${i}_name" placeholder="Ресурс ${i}" />
-            <input class="field center med transparent" data-key="res${i}_val" placeholder="0" />
+            <input class="field field-line center xs" data-key="res${i}_name" placeholder="Ресурс ${i}" />
+            <input class="field center med" data-key="res${i}_val" placeholder="0" />
           </div>
         `;
       }
