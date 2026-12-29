@@ -208,8 +208,8 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   z-index: 4;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
   padding: 0;
 }
 .stat-label {
@@ -260,8 +260,8 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
 .skill-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 3px;
+  justify-content: flex-start;
+  gap: 5px;
   min-width: 0;
 }
 .skill-name {
@@ -368,6 +368,15 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   outline: 1px solid var(--skill-blue);
   background: rgba(255,252,245,0.75);
   border-radius: 2px;
+}
+.prof-custom-row .prof-custom-input {
+  flex: 0 1 auto;
+  width: auto;
+  field-sizing: content;
+  min-width: 70px;
+}
+.prof-custom-row .prof-del-btn {
+  margin-left: auto;
 }
 .lang-level-input {
   width: 34px;
