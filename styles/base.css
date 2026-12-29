@@ -1164,10 +1164,14 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
 }
 .com-card--ready {
   min-height: 290px;
+  min-width: 240px;
+  max-width: 900px;
+  resize: horizontal;
+  overflow: auto;
 }
 .com-card--ready:hover,
 .com-card--ready:focus-within {
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 .com-card--ready-dropover {
   border-color: #2458a6;
@@ -1506,13 +1510,14 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   opacity: .78;
 }
 
-/* Веер готовых связок в левом нижнем углу */
+/* Веер готовых связок в левом нижнем углу: уменьшенные полные карточки */
 .links-fan {
   display: none;
   position: fixed;
-  left: 18px;
-  bottom: 18px;
+  left: 16px;
+  bottom: 16px;
   z-index: 9950;
+  max-width: calc(100vw - 32px);
   pointer-events: none;
 }
 .links-fan.is-visible {
@@ -1527,72 +1532,37 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: 126px;
+  gap: 8px;
+  padding: 10px 8px 4px;
+  overflow-x: auto;
+  overflow-y: visible;
   pointer-events: auto;
 }
-.fan-card {
-  position: relative;
-  width: 128px;
-  min-height: 112px;
-  margin-left: -62px;
-  background: #f6efe0;
-  color: #19120c;
-  border: 2.2px solid #2b221a;
-  border-radius: 4px 10px 6px 8px;
-  padding: 7px 8px;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+.links-fan__cards .com-card--ready {
+  flex: 0 0 auto;
+  zoom: 0.44;
+  min-width: 340px;
+  max-width: 900px;
+  max-height: 760px;
+  resize: horizontal;
+  overflow: auto;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.fan-card:first-child {
-  margin-left: 0;
-}
-.fan-card:hover {
+.links-fan__cards .com-card--ready:hover {
   z-index: 500 !important;
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
 }
-.fan-card__del {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 18px;
+.fan-card__inspect-btn {
+  width: 22px;
   height: 18px;
   padding: 0;
+  margin: 0;
+  border: none;
   border-radius: 3px;
-  background: #2b221a;
-  color: #f3ead8;
-  font-size: 12px;
-  font-weight: 900;
-  justify-content: center;
-}
-.fan-card__del:hover {
-  background: #b83b2d;
-  color: #fff;
-}
-.fan-card__title {
-  padding-right: 18px;
+  background: rgba(200, 155, 84, 0.85);
+  color: #19120c;
   font-size: 11px;
-  font-weight: 900;
-  border-bottom: 1.5px solid #2b221a;
-  padding-bottom: 2px;
-}
-.fan-card__desc {
-  font-size: 9.5px;
-  line-height: 1.25;
-  opacity: 0.85;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.fan-card__rank {
-  margin-top: auto;
-  font-size: 10px;
-  font-weight: 900;
-  color: #1f3c6b;
+  justify-content: center;
 }
 
 /* Приближённый просмотр карты из веера */
@@ -1610,7 +1580,7 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   display: flex;
 }
 .fan-inspect-modal {
-  width: min(100%, 560px);
+  width: min(100%, 640px);
   max-height: 88vh;
   overflow-y: auto;
   background: #f6efe0;
@@ -1633,14 +1603,12 @@ button.active { background: var(--accent); color: #1b1714; font-weight: 700; }
   font-size: 16px;
   font-weight: 900;
 }
-.fan-inspect-desc {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  background: rgba(255, 252, 245, 0.75);
-  border: 1px solid rgba(43, 34, 26, 0.35);
-  border-radius: 4px;
-  padding: 6px 8px;
+.fan-inspect-modal .com-card--ready {
+  width: 100% !important;
+  max-width: none !important;
+  zoom: 1;
+  resize: none;
+  transform: none !important;
 }
 
 .status { font-size: 12px; opacity: .9; margin-left: auto; }
