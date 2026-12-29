@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Avantyure — Лист персонажа (чистая база v23)</title>
+  <title>Avantyure — Лист персонажа (чистая база v24)</title>
   <style>
     :root {
       --bg: #1b1714;
@@ -209,32 +209,32 @@
     }
     .stat-top {
       position: absolute;
-      top: 15.5%;
-      left: 14%;
-      right: 14%;
+      top: 16.5%;
+      left: 20%;
+      right: 17%;
       z-index: 4;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
-      padding: 0 2px;
+      gap: 4px;
+      padding: 0;
     }
     .stat-label {
-      font-size: 7.4px;
+      font-size: 7.5px;
       font-weight: 800;
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .stat-label--long { font-size: 5.9px; letter-spacing: -0.04em; }
+    .stat-label--long { font-size: 5.8px; letter-spacing: -0.04em; }
     .stat-card .stat-mod {
       position: absolute;
-      top: 46%;
+      top: 41%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 68%;
-      font-size: 27px;
+      width: 72%;
+      font-size: 33px;
       font-weight: 900;
       line-height: 1;
     }
@@ -285,8 +285,8 @@
     }
     .prof-toggle {
       flex: 0 0 auto;
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       padding: 0;
       margin: 0;
       border: none;
@@ -408,7 +408,7 @@
       gap: 8px;
     }
 
-    /* Здоровье и рассудок — рамку блока не трогаем, убираем рамки у сердца, мозга и костей */
+    /* Здоровье и рассудок */
     .vitals-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -635,7 +635,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v23 · Свитки без рамок и крупные иконки ОЗ/Рассудка</span>
+    <span id="statusText" class="status">v24 · Крупные модификаторы и шапка свитка по референсу</span>
   </div>
 
   <div class="stage">
@@ -654,7 +654,7 @@
       </div>
     </aside>
 
-    <!-- Лист 1 (чистая база v23) -->
+    <!-- Лист 1 (чистая база v24) -->
     <div id="sheet1" class="sheet is-active show-boxes">
       <div class="sheet1-grid">
         <!-- Колонка 1 -->
@@ -1136,3 +1136,4 @@
   </script>
 </body>
 </html>
+```[cite: 12]
