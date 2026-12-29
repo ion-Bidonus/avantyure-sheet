@@ -19,6 +19,19 @@ window.LINKS_HTML = `
     </div>
     <div id="sourcesGrid" class="sources-grid"></div>
   </div>
+
+  <aside id="linksDock" class="links-dock" aria-label="Слот использования связок">
+    <div class="links-dock__bar">
+      <button type="button" id="btnToggleDock" class="links-dock__toggle">
+        <span id="dockChevron">▾</span>
+        <span>Слот использования</span>
+      </button>
+      <div class="links-dock__actions">
+        <button type="button" id="btnClearDock">Сбросить</button>
+      </div>
+    </div>
+    <div id="linksDockBody" class="links-dock__body"></div>
+  </aside>
 `;
 
 window.SOURCE_OVERLAY_HTML = `
@@ -57,7 +70,14 @@ window.AvantyureLinks = {
   state: {
     classes: [],
     activeClassId: null,
-    activeSourceId: null
+    activeSourceId: null,
+    dock: {
+      collapsed: false,
+      mode: null, // 'ready' | 'improv' | null
+      readyCard: null,
+      form: null,
+      effects: []
+    }
   },
 
   mount(sheetContainer, overlayContainer, hooks) {
@@ -66,6 +86,17 @@ window.AvantyureLinks = {
     if (overlayContainer) overlayContainer.innerHTML = window.SOURCE_OVERLAY_HTML;
     this.bindEvents();
     this.renderView();
+  },
+
+  syncDockVisibility() {
+    const dock = document.getElementById("linksDock");
+    const sheet3 = document.getElementById("sheet3");
+    if (!dock) return;
+    const isSheet3Active = !!(sheet3 && sheet3.classList.contains("is-active"));
+    dock.classList.toggle("is-visible", isSheet3Active);
+    dock.classList.toggle("is-collapsed", !!this.state.dock.collapsed);
+    const chevron = document.getElementById("dockChevron");
+    if (chevron) chevron.textContent = this.state.dock.collapsed ? "▸" : "▾";
   },
 
   createClassItem(index) {
@@ -163,6 +194,7 @@ window.AvantyureLinks = {
   },
 
   exportState() {
+    const d = this.state.dock || {};
     return {
       classes: this.state.classes.map(c => ({
         id: c.id,
@@ -179,7 +211,14 @@ window.AvantyureLinks = {
         })) : []
       })),
       activeClassId: this.state.activeClassId,
-      activeSourceId: this.state.activeSourceId
+      activeSourceId: this.state.activeSourceId,
+      dock: {
+        collapsed: !!d.collapsed,
+        mode: d.mode === "ready" || d.mode === "improv" ? d.mode : null,
+        readyCard: d.readyCard ? { ...d.readyCard } : null,
+        form: d.form ? this.normalizeImprovList([d.form], "forms")[0] : null,
+        effects: this.normalizeImprovList(d.effects, "effects")
+      }
     };
   },
 
@@ -206,6 +245,15 @@ window.AvantyureLinks = {
       this.state.activeClassId = null;
       this.state.activeSourceId = null;
     }
+
+    const d = rawLinks?.dock || {};
+    this.state.dock = {
+      collapsed: !!d.collapsed,
+      mode: d.mode === "ready" || d.mode === "improv" ? d.mode : null,
+      readyCard: d.readyCard ? { ...d.readyCard } : null,
+      form: d.form ? this.normalizeImprovList([d.form], "forms")[0] : null,
+      effects: this.normalizeImprovList(d.effects, "effects")
+    };
     this.renderView();
   },
 
@@ -243,6 +291,77 @@ window.AvantyureLinks = {
     }
   },
 
+  renderDock() {
+    this.syncDockVisibility();
+    const body = document.getElementById("linksDockBody");
+    if (!body) return;
+    const dock = this.state.dock;
+
+    if (dock.mode === "ready" && dock.readyCard) {
+      const c = dock.readyCard;
+      body.innerHTML = `
+        <div class="dock-mini-card">
+          <div class="dock-mini-card__top">
+            <span>${this.escapeAttr(c.title || "Связка")}</span>
+            <button type="button" class="prof-del-btn" id="btnDockClearReady" title="Убрать">×</button>
+          </div>
+          <div class="dock-mini-card__meta">
+            <span>${this.escapeAttr(c.tag || "")}</span>
+            <span>${this.escapeAttr(c.power || "")}</span>
+          </div>
+          <div class="dock-mini-card__body">${this.escapeAttr(c.body || "")}</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (dock.mode === "improv" && (dock.form || (dock.effects && dock.effects.length))) {
+      const formHtml = dock.form ? `
+        <div class="dock-mini-card">
+          <div class="dock-mini-card__top">
+            <span>${this.escapeAttr(dock.form.title || "Форма")}</span>
+            <button type="button" class="prof-del-btn" id="btnDockRemoveForm" title="Убрать форму">×</button>
+          </div>
+          <table class="dock-mini-table"><tbody>
+            ${(dock.form.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
+          </tbody></table>
+          <div class="dock-mini-card__body">${this.escapeAttr(dock.form.body || "")}</div>
+        </div>
+      ` : `<div class="links-dock__drop-hint">Перетащите карточку формы сюда (только одна)</div>`;
+
+      const effectsHtml = (dock.effects && dock.effects.length)
+        ? dock.effects.map(ef => `
+            <div class="dock-mini-card">
+              <div class="dock-mini-card__top">
+                <span>${this.escapeAttr(ef.title || "Эффект")}</span>
+                <button type="button" class="prof-del-btn" data-dock-remove-effect="${this.escapeAttr(ef.id)}" title="Убрать эффект">×</button>
+              </div>
+              <table class="dock-mini-table"><tbody>
+                ${(ef.rows || []).map(r => `<tr><td>${this.escapeAttr(r[0] || "")}</td><td>${this.escapeAttr(r[1] || "")}</td></tr>`).join("")}
+              </tbody></table>
+              <div class="dock-mini-card__body">${this.escapeAttr(ef.body || "")}</div>
+            </div>
+          `).join("")
+        : `<div class="links-dock__drop-hint" style="flex:1 1 auto;">Перетащите сюда один или несколько эффектов</div>`;
+
+      body.innerHTML = `
+        <div class="links-dock__split">
+          <div class="links-dock__section">
+            <div class="links-dock__section-head"><span>Форма (1 макс.)</span></div>
+            ${formHtml}
+          </div>
+          <div class="links-dock__section">
+            <div class="links-dock__section-head"><span>Эффекты (${(dock.effects || []).length})</span></div>
+            <div class="links-dock__effects-row">${effectsHtml}</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = `<div class="links-dock__drop-hint">Перетащите сюда готовую связку, форму или эффекты для использования.</div>`;
+  },
+
   renderImprovCards(list, kind, sourceName, emptyText) {
     const cards = Array.isArray(list) ? list : [];
     if (!cards.length) {
@@ -260,7 +379,7 @@ window.AvantyureLinks = {
         `;
       }).join("");
       return `
-        <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
+        <article class="com-card" draggable="true" data-drag-type="${kind}" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
           <div class="com-card__ribbon" style="justify-content:flex-end;">
             <button type="button" class="com-card__del" data-remove-improv="${kind}" data-card-id="${this.escapeAttr(card.id)}" title="Удалить">×</button>
           </div>
@@ -269,7 +388,7 @@ window.AvantyureLinks = {
           <textarea class="com-card__body" data-improv-kind="${kind}" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Описание...">${this.escapeAttr(card.body)}</textarea>
           <div class="com-card__footer">
             <span>${this.escapeAttr(sourceName || "Источник")}</span>
-            <span>Наведите для чтения</span>
+            <span>Перетащите в слот</span>
           </div>
         </article>
       `;
@@ -317,7 +436,7 @@ window.AvantyureLinks = {
       const cardsHtml = !cards.length
         ? `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`
         : cards.map(card => `
-            <article class="com-card" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
+            <article class="com-card" draggable="true" data-drag-type="ready" data-card-id="${this.escapeAttr(card.id)}" tabindex="0">
               <div class="com-card__ribbon" style="justify-content:flex-end;">
                 <button type="button" class="com-card__del" data-remove-card="${this.escapeAttr(card.id)}" title="Удалить связку">×</button>
               </div>
@@ -329,7 +448,7 @@ window.AvantyureLinks = {
               <textarea class="com-card__body" data-card-field="body" data-card-id="${this.escapeAttr(card.id)}" placeholder="Эффект, триггер или связь...">${this.escapeAttr(card.body)}</textarea>
               <div class="com-card__footer">
                 <span>${this.escapeAttr(src.name || "Источник")}</span>
-                <span>Наведите для чтения</span>
+                <span>Перетащите в слот</span>
               </div>
             </article>
           `).join("");
@@ -415,6 +534,7 @@ window.AvantyureLinks = {
         }
       }
       this.renderSourceOverlay();
+      this.renderDock();
       return;
     }
 
@@ -443,11 +563,91 @@ window.AvantyureLinks = {
     }).join("");
 
     grid.innerHTML = addTile + classTiles;
+    this.renderDock();
   },
 
   bindEvents() {
     const save = () => this.hooks.onSave && this.hooks.onSave();
     const status = (msg) => this.hooks.onStatus && this.hooks.onStatus(msg);
+
+    document.addEventListener("dragstart", (e) => {
+      const card = e.target.closest(".com-card[data-drag-type][data-card-id]");
+      if (!card || e.target.matches("input, textarea, button")) return;
+      const src = this.getActiveSource();
+      if (!src) return;
+      const dragType = card.dataset.dragType;
+      const cardId = card.dataset.cardId;
+      const payload = { dragType, cardId, sourceId: src.id, classId: this.state.activeClassId };
+      e.dataTransfer?.setData("text/plain", JSON.stringify(payload));
+      this._dragPayload = payload;
+    });
+
+    document.addEventListener("dragover", (e) => {
+      const dock = e.target.closest("#linksDock");
+      if (!dock) return;
+      e.preventDefault();
+      dock.classList.add("is-dragover");
+    });
+
+    document.addEventListener("dragleave", (e) => {
+      const dock = document.getElementById("linksDock");
+      if (!dock) return;
+      if (!dock.contains(e.relatedTarget)) dock.classList.remove("is-dragover");
+    });
+
+    document.addEventListener("drop", (e) => {
+      const dock = e.target.closest("#linksDock");
+      if (!dock) return;
+      e.preventDefault();
+      dock.classList.remove("is-dragover");
+
+      let payload = this._dragPayload;
+      if (!payload) {
+        try { payload = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch (_) {}
+      }
+      this._dragPayload = null;
+      if (!payload) return;
+
+      const cls = this.state.classes.find(c => c.id === payload.classId) || this.getActiveClass();
+      const src = cls && (cls.sources || []).find(s => s.id === payload.sourceId);
+      if (!src) return;
+
+      const d = this.state.dock;
+      d.collapsed = false;
+
+      if (payload.dragType === "ready") {
+        const card = (src.cards || []).find(c => c.id === payload.cardId);
+        if (!card) return;
+        d.mode = "ready";
+        d.readyCard = { ...card };
+        d.form = null;
+        d.effects = [];
+        this.renderDock(); save(); status("Связка добавлена в слот");
+        return;
+      }
+
+      if (payload.dragType === "forms") {
+        const form = (src.forms || []).find(c => c.id === payload.cardId);
+        if (!form) return;
+        if (d.mode !== "improv") { d.readyCard = null; d.effects = []; }
+        d.mode = "improv";
+        d.form = this.normalizeImprovList([form], "forms")[0];
+        this.renderDock(); save(); status("Форма обновлена в слоте");
+        return;
+      }
+
+      if (payload.dragType === "effects") {
+        const eff = (src.effects || []).find(c => c.id === payload.cardId);
+        if (!eff) return;
+        if (d.mode !== "improv") { d.readyCard = null; d.form = null; }
+        d.mode = "improv";
+        d.effects = this.normalizeImprovList(d.effects, "effects");
+        const clone = this.normalizeImprovList([eff], "effects")[0];
+        clone.id = "dock_eff_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        d.effects.push(clone);
+        this.renderDock(); save(); status("Эффект добавлен в слот");
+      }
+    });
 
     document.addEventListener("change", (e) => {
       const target = e.target;
@@ -560,6 +760,40 @@ window.AvantyureLinks = {
     });
 
     document.addEventListener("click", (e) => {
+      if (e.target.closest("#btnToggleDock")) {
+        this.state.dock.collapsed = !this.state.dock.collapsed;
+        this.syncDockVisibility();
+        save();
+        return;
+      }
+      if (e.target.closest("#btnClearDock")) {
+        this.state.dock.mode = null;
+        this.state.dock.readyCard = null;
+        this.state.dock.form = null;
+        this.state.dock.effects = [];
+        this.renderDock(); save(); status("Слот очищен");
+        return;
+      }
+      if (e.target.closest("#btnDockClearReady")) {
+        this.state.dock.readyCard = null;
+        this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
+      if (e.target.closest("#btnDockRemoveForm")) {
+        this.state.dock.form = null;
+        if (!this.state.dock.effects?.length) this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
+      const remEffBtn = e.target.closest("[data-dock-remove-effect]");
+      if (remEffBtn) {
+        const id = remEffBtn.dataset.dockRemoveEffect;
+        this.state.dock.effects = (this.state.dock.effects || []).filter(ef => ef.id !== id);
+        if (!this.state.dock.form && !this.state.dock.effects.length) this.state.dock.mode = null;
+        this.renderDock(); save();
+        return;
+      }
       if (e.target.closest("#btnAddClassTile")) {
         const nextClass = this.createClassItem(this.state.classes.length + 1);
         this.state.classes.push(nextClass);
