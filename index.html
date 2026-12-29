@@ -617,7 +617,182 @@
       gap: 12px;
       min-height: 540px;
     }
+
+    /* Лист 3: Связки */
+    .links-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.8px solid var(--line);
+    }
+    .links-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .links-subtitle {
+      font-size: 12px;
+      opacity: .8;
+    }
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .class-tile {
+      position: relative;
+      min-height: 148px;
+      border: 1.8px solid var(--line);
+      border-radius: 6px;
+      background: var(--underlay);
+      padding: 10px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .class-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--skill-blue);
+      box-shadow: 0 6px 16px rgba(58,49,40,.22);
+    }
+    .class-tile--add {
+      justify-content: center;
+      border-style: dashed;
+      background: rgba(255, 250, 238, 0.25);
+    }
+    .class-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      background: rgba(255,250,238,0.55);
+    }
+    .class-add-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .class-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      background: var(--paper-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .class-name-input {
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.75);
+      border: 1px solid rgba(58,49,40,0.45);
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+    .class-name-input:focus {
+      outline: 2px solid var(--skill-blue);
+      background: #fffdf7;
+    }
+    .class-open-hint {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: .72;
+    }
+    .class-remove {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      margin: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(58,49,40,0.45);
+      background: rgba(255,250,238,0.65);
+      color: var(--field-ink);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      justify-content: center;
+    }
+    .class-remove:hover {
+      background: #b83b2d;
+      color: #fff;
+    }
+
+    .class-page {
+      display: none;
+      min-height: 500px;
+    }
+    .class-page.is-open {
+      display: block;
+    }
+    .class-page__bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .class-page__title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 260px;
+    }
+    .class-page__title-input {
+      max-width: 340px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.72);
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 10px;
+    }
+    .class-page__body {
+      border: 1.5px dashed rgba(58,49,40,0.55);
+      border-radius: 6px;
+      padding: 18px;
+      background: var(--underlay);
+      min-height: 360px;
+    }
+    .class-page__placeholder {
+      margin: 0;
+      font-size: 13px;
+      opacity: .8;
+    }
+
     .status { font-size: 12px; opacity: .9; margin-left: auto; }
+    @media (max-width: 980px) {
+      .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media print {
       .toolbar, .ox-drawer { display: none; }
       body, .stage { background: #fff; padding: 0; }
@@ -629,6 +804,7 @@
   <div class="toolbar">
     <button id="btnSheet1" class="active" type="button" onclick="window.avantyureShowSheet(1)">Лист 1</button>
     <button id="btnSheet2" type="button" onclick="window.avantyureShowSheet(2)">Лист 2</button>
+    <button id="btnSheet3" type="button" onclick="window.avantyureShowSheet(3)">Связки</button>
     <button id="btnGrid" class="active" type="button" onclick="window.avantyureToggleGrid()">Сетка полей</button>
     <button id="btnExport" type="button" onclick="window.avantyureExport()">Скачать JSON</button>
     <label class="btn" for="fileImport">Загрузить JSON</label>
@@ -844,6 +1020,32 @@
         </section>
       </div>
     </div>
+
+    <!-- Лист 3: Связки -->
+    <div id="sheet3" class="sheet show-boxes">
+      <div id="linksLobby">
+        <div class="links-header">
+          <div>
+            <h2 class="links-title">Связки</h2>
+            <div class="links-subtitle">Сетка классов по 5 в ряд. Нажмите на иконку класса, чтобы открыть его страницу.</div>
+          </div>
+        </div>
+        <div id="linksClassesGrid" class="links-grid"></div>
+      </div>
+
+      <div id="classPage" class="class-page" aria-live="polite">
+        <div class="class-page__bar">
+          <div class="class-page__title-wrap">
+            <button type="button" id="btnBackToClasses">← Назад к классам</button>
+            <input type="text" id="classPageTitleInput" class="class-page__title-input" placeholder="Название класса" />
+          </div>
+          <button type="button" id="btnAddSource" class="active">+ Добавить источник</button>
+        </div>
+        <div id="classPageSources" class="class-page__body">
+          <p class="class-page__placeholder">Источники для этого класса появятся здесь после подключения логики.</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -895,6 +1097,89 @@
       3: `<svg viewBox="0 0 24 24"><path d="M12 2.2 L14.95 8.55 L21.9 9.4 L16.75 14.2 L18.1 21.1 L12 17.75 L5.9 21.1 L7.25 14.2 L2.1 9.4 L9.05 8.55 Z" fill="#2458a6" stroke="#19120c" stroke-width="1.8" stroke-linejoin="round"/></svg>`
     };
     const PROF_TITLES = { 0: "Нет владения", 1: "Половина владения", 2: "Владение", 3: "Мастерство" };
+
+    let linksState = {
+      classes: [],
+      activeClassId: null
+    };
+
+    function createClassItem(index) {
+      return {
+        id: "cls_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        name: "Класс " + index,
+        sources: []
+      };
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderLinksView() {
+      const lobby = document.getElementById("linksLobby");
+      const page = document.getElementById("classPage");
+      const grid = document.getElementById("linksClassesGrid");
+      const titleInput = document.getElementById("classPageTitleInput");
+      const sourcesBox = document.getElementById("classPageSources");
+      if (!lobby || !page || !grid) return;
+
+      const activeClass = linksState.classes.find(c => c.id === linksState.activeClassId) || null;
+      if (activeClass) {
+        lobby.style.display = "none";
+        page.classList.add("is-open");
+        if (titleInput) {
+          titleInput.value = activeClass.name;
+          titleInput.dataset.classId = activeClass.id;
+        }
+        if (sourcesBox) {
+          if (Array.isArray(activeClass.sources) && activeClass.sources.length) {
+            sourcesBox.innerHTML = activeClass.sources.map((src, i) => `
+              <div class="box" style="margin-bottom:8px;">
+                <strong>Источник ${i + 1}:</strong> ${escapeAttr(src.title || "Без названия")}
+              </div>
+            `).join("");
+          } else {
+            sourcesBox.innerHTML = `<p class="class-page__placeholder">Источники ещё не добавлены. Нажмите «+ Добавить источник» (логика будет подключена позже).</p>`;
+          }
+        }
+        return;
+      }
+
+      lobby.style.display = "block";
+      page.classList.remove("is-open");
+
+      const addTile = `
+        <button type="button" class="class-tile class-tile--add" id="btnAddClassTile" title="Добавить класс">
+          <span class="class-plus">+</span>
+          <span class="class-add-label">Добавить класс</span>
+        </button>
+      `;
+
+      const classTiles = linksState.classes.map((cls, idx) => {
+        const initials = (cls.name || "К").trim().slice(0, 2).toUpperCase();
+        return `
+          <div class="class-tile" data-class-id="${escapeAttr(cls.id)}" title="Открыть страницу класса">
+            <button type="button" class="class-remove" data-remove-class="${escapeAttr(cls.id)}" title="Удалить класс">×</button>
+            <div class="class-icon-badge">${escapeAttr(initials || (idx + 1))}</div>
+            <input
+              type="text"
+              class="class-name-input"
+              data-class-name-input="${escapeAttr(cls.id)}"
+              value="${escapeAttr(cls.name)}"
+              placeholder="Название класса"
+              aria-label="Название класса"
+            />
+            <span class="class-open-hint">Открыть страницу</span>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = addTile + classTiles;
+    }
 
     function renderStats() {
       const el = document.getElementById("statsGrid");
@@ -972,6 +1257,14 @@
       const data = {};
       getFields().forEach(el => { data[el.dataset.key] = el.value; });
       getProfButtons().forEach(btn => { data[btn.dataset.profKey] = Number(btn.dataset.profState) || 0; });
+      data._links = {
+        classes: linksState.classes.map(c => ({
+          id: c.id,
+          name: c.name,
+          sources: Array.isArray(c.sources) ? c.sources : []
+        })),
+        activeClassId: linksState.activeClassId
+      };
       return data;
     }
 
@@ -982,6 +1275,15 @@
       getProfButtons().forEach(btn => {
         if (Object.prototype.hasOwnProperty.call(data, btn.dataset.profKey)) setProfState(btn, data[btn.dataset.profKey]);
       });
+      if (data && data._links && Array.isArray(data._links.classes)) {
+        linksState.classes = data._links.classes.map((c, idx) => ({
+          id: c.id || ("cls_" + idx),
+          name: typeof c.name === "string" ? c.name : ("Класс " + (idx + 1)),
+          sources: Array.isArray(c.sources) ? c.sources : []
+        }));
+        linksState.activeClassId = data._links.activeClassId || null;
+      }
+      renderLinksView();
     }
 
     function saveData() {
@@ -993,7 +1295,11 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) applyData(JSON.parse(raw));
-      } catch (e) { setStatus("Не удалось прочитать сохранение"); }
+        else renderLinksView();
+      } catch (e) {
+        renderLinksView();
+        setStatus("Не удалось прочитать сохранение");
+      }
     }
 
     function calcModifier(val) {
@@ -1061,20 +1367,20 @@
     })();
 
     window.avantyureShowSheet = function (num) {
-      const isFirst = num === 1;
-      document.getElementById("sheet1").classList.toggle("is-active", isFirst);
-      document.getElementById("sheet2").classList.toggle("is-active", !isFirst);
-      document.getElementById("btnSheet1").classList.toggle("active", isFirst);
-      document.getElementById("btnSheet2").classList.toggle("active", !isFirst);
-      setStatus(isFirst ? "Открыт Лист 1" : "Открыт Лист 2");
+      document.getElementById("sheet1").classList.toggle("is-active", num === 1);
+      document.getElementById("sheet2").classList.toggle("is-active", num === 2);
+      document.getElementById("sheet3").classList.toggle("is-active", num === 3);
+      document.getElementById("btnSheet1").classList.toggle("active", num === 1);
+      document.getElementById("btnSheet2").classList.toggle("active", num === 2);
+      document.getElementById("btnSheet3").classList.toggle("active", num === 3);
+      if (num === 3) renderLinksView();
+      setStatus(num === 1 ? "Открыт Лист 1" : num === 2 ? "Открыт Лист 2" : "Открыт раздел «Связки»");
     };
 
     window.avantyureToggleGrid = function () {
-      const s1 = document.getElementById("sheet1");
-      const s2 = document.getElementById("sheet2");
-      const enabled = !s1.classList.contains("show-boxes");
-      s1.classList.toggle("show-boxes", enabled);
-      s2.classList.toggle("show-boxes", enabled);
+      const sheets = [document.getElementById("sheet1"), document.getElementById("sheet2"), document.getElementById("sheet3")];
+      const enabled = !sheets[0].classList.contains("show-boxes");
+      sheets.forEach(s => s && s.classList.toggle("show-boxes", enabled));
       document.getElementById("btnGrid").classList.toggle("active", enabled);
       setStatus(enabled ? "Сетка полей: ВКЛ" : "Сетка полей: ВЫКЛ");
     };
@@ -1104,17 +1410,87 @@
       localStorage.removeItem(STORAGE_KEY);
       getFields().forEach(el => { el.value = ""; });
       getProfButtons().forEach(btn => setProfState(btn, 0));
+      linksState = { classes: [], activeClassId: null };
+      renderLinksView();
       syncAllModifiers(); setStatus("Поля очищены");
     };
 
     document.addEventListener("input", function (e) {
       const target = e.target;
-      if (!target || !target.matches("[data-key]")) return;
+      if (!target) return;
+      if (target.matches("[data-class-name-input]")) {
+        const cls = linksState.classes.find(c => c.id === target.dataset.classNameInput);
+        if (cls) {
+          cls.name = target.value;
+          const badge = target.closest(".class-tile")?.querySelector(".class-icon-badge");
+          if (badge) badge.textContent = (target.value || "К").trim().slice(0, 2).toUpperCase() || "К";
+          saveData();
+        }
+        return;
+      }
+      if (target.id === "classPageTitleInput") {
+        const cls = linksState.classes.find(c => c.id === target.dataset.classId);
+        if (cls) {
+          cls.name = target.value;
+          saveData();
+        }
+        return;
+      }
+      if (!target.matches("[data-key]")) return;
       if (target.matches("[data-stat-val]")) { syncModifier(target.dataset.statVal); syncOxCalculator(); }
       saveData();
     });
 
     document.addEventListener("click", function (e) {
+      const addTile = e.target.closest("#btnAddClassTile");
+      if (addTile) {
+        const nextClass = createClassItem(linksState.classes.length + 1);
+        linksState.classes.push(nextClass);
+        renderLinksView();
+        saveData();
+        setStatus("Добавлен класс: " + nextClass.name);
+        return;
+      }
+
+      const removeBtn = e.target.closest("[data-remove-class]");
+      if (removeBtn) {
+        e.stopPropagation();
+        const id = removeBtn.dataset.removeClass;
+        linksState.classes = linksState.classes.filter(c => c.id !== id);
+        if (linksState.activeClassId === id) linksState.activeClassId = null;
+        renderLinksView();
+        saveData();
+        setStatus("Класс удалён");
+        return;
+      }
+
+      if (e.target.closest("[data-class-name-input]")) {
+        e.stopPropagation();
+        return;
+      }
+
+      const tile = e.target.closest(".class-tile[data-class-id]");
+      if (tile) {
+        linksState.activeClassId = tile.dataset.classId;
+        renderLinksView();
+        saveData();
+        setStatus("Открыта страница класса");
+        return;
+      }
+
+      if (e.target.closest("#btnBackToClasses")) {
+        linksState.activeClassId = null;
+        renderLinksView();
+        saveData();
+        setStatus("Возврат к выбору классов");
+        return;
+      }
+
+      if (e.target.closest("#btnAddSource")) {
+        setStatus("Кнопка «Добавить источник» готова — опишите её логику");
+        return;
+      }
+
       const btn = e.target.closest("[data-prof-key]");
       if (!btn) return;
       setProfState(btn, ((Number(btn.dataset.profState) || 0) + 1) % 4);
@@ -1136,4 +1512,3 @@
   </script>
 </body>
 </html>
-```[cite: 12]
