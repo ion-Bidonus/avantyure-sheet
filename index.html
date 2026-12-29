@@ -744,8 +744,9 @@
     }
 
     .class-page {
+      position: relative;
       display: none;
-      min-height: 500px;
+      min-height: 520px;
     }
     .class-page.is-open {
       display: block;
@@ -776,25 +777,326 @@
       border-radius: 4px;
       padding: 5px 10px;
     }
-    .class-page__body {
-      border: 1.5px dashed rgba(58,49,40,0.55);
-      border-radius: 6px;
-      padding: 18px;
-      background: var(--underlay);
-      min-height: 360px;
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
     }
-    .class-page__placeholder {
+    .source-tile {
+      position: relative;
+      border: 1.8px solid var(--line);
+      border-radius: 6px;
+      background: var(--underlay);
+      padding: 10px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+    .source-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--skill-blue);
+      box-shadow: 0 6px 16px rgba(58,49,40,.22);
+    }
+    .source-tile__top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-right: 20px;
+    }
+    .source-tile__badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.3px solid var(--line);
+      background: var(--paper-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+    .source-tile__name {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.78);
+      border: 1px solid rgba(58,49,40,0.45);
+      border-radius: 4px;
+      padding: 3px 6px;
+    }
+    .source-tile__res-row {
+      display: grid;
+      grid-template-columns: 1fr 66px;
+      gap: 5px;
+      align-items: center;
+    }
+    .source-tile__select,
+    .source-tile__val {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.78);
+      border: 1px solid rgba(58,49,40,0.45);
+      border-radius: 4px;
+      padding: 3px 5px;
+    }
+    .source-tile__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: .78;
+    }
+    .source-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
       margin: 0;
+      border-radius: 4px;
+      border: 1px solid rgba(58,49,40,0.45);
+      background: rgba(255,250,238,0.7);
+      color: var(--field-ink);
+      font-size: 12px;
+      font-weight: 900;
+      justify-content: center;
+    }
+    .source-remove:hover { background: #b83b2d; color: #fff; }
+
+    /* Развёрнутый источник поверх страницы класса */
+    .source-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      background: rgba(15, 11, 8, 0.72);
+      padding: 24px 16px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .source-overlay.is-open { display: flex; }
+    .source-modal {
+      width: min(100%, 1080px);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,248,232,0.45), rgba(75,54,34,0.28)),
+        var(--paper);
+      color: var(--field-ink);
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.72);
+      padding: 16px;
+      margin-top: 24px;
+    }
+    .source-modal__bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.8px solid var(--line);
+    }
+    .source-modal__title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 320px;
+    }
+    .source-modal__name {
+      min-width: 220px;
+      flex: 1 1 220px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.8);
+      border: 1.5px solid var(--line);
+      border-radius: 5px;
+      padding: 6px 10px;
+    }
+    .source-modal__res-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      border-radius: 6px;
+      border: 1.5px solid var(--line);
+      background: var(--underlay);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .source-modal__res-box select,
+    .source-modal__res-box input {
       font-size: 13px;
-      opacity: .8;
+      font-weight: 800;
+      color: var(--field-ink);
+      background: rgba(255,252,245,0.88);
+      border: 1px solid rgba(58,49,40,0.55);
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+    .source-modal__notes {
+      width: 100%;
+      min-height: 76px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--field-ink);
+      background: var(--underlay);
+      border: 1.4px solid var(--line);
+      border-radius: 5px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    /* Карточки связок в стиле City of Mist + hover-zoom (Legends in the Mist / Foundry) */
+    .links-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+      padding: 12px 6px 24px;
+      overflow: visible;
+      isolation: isolate;
+    }
+    .com-card {
+      position: relative;
+      z-index: 1;
+      min-height: 250px;
+      background: #f6efe0;
+      color: #19120c;
+      border: 2.5px solid #2b221a;
+      border-radius: 2px 10px 6px 8px;
+      box-shadow: 0 6px 14px rgba(0,0,0,.28), inset 0 0 0 1px rgba(58,49,40,.25);
+      padding: 10px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transform-origin: center center;
+      transition:
+        transform 0.22s cubic-bezier(0.2, 0.85, 0.25, 1.08),
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+    }
+    .com-card:hover,
+    .com-card:focus-within {
+      z-index: 250;
+      transform: scale(1.62) translateY(-10px);
+      border-color: #2458a6;
+      box-shadow: 0 28px 60px rgba(0,0,0,.62), 0 0 0 2px rgba(200,155,84,.85);
+    }
+    .com-card__ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 6px;
+      background: #2b221a;
+      color: #f3ead8;
+      border-radius: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .com-card__del {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 3px;
+      background: rgba(255,255,255,.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      justify-content: center;
+    }
+    .com-card__del:hover { background: #b83b2d; }
+    .com-card__title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 900;
+      color: #19120c;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #2b221a;
+      padding: 2px 3px;
+    }
+    .com-card__tag-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .com-card__tag {
+      flex: 1 1 auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1f3c6b;
+      background: rgba(36, 88, 166, 0.12);
+      border: 1px solid rgba(36, 88, 166, 0.45);
+      border-radius: 3px;
+      padding: 2px 6px;
+    }
+    .com-card__power {
+      width: 46px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #19120c;
+      background: rgba(200, 155, 84, 0.35);
+      border: 1px solid #2b221a;
+      border-radius: 3px;
+      padding: 2px 4px;
+    }
+    .com-card__body {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 115px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: #19120c;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.45) 0px,
+        rgba(255,255,255,0.45) 18px,
+        rgba(58,49,40,0.18) 19px
+      );
+      border: 1px solid rgba(58,49,40,0.35);
+      border-radius: 3px;
+      padding: 4px 6px;
+      resize: none;
+    }
+    .com-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      opacity: .78;
     }
 
     .status { font-size: 12px; opacity: .9; margin-left: auto; }
     @media (max-width: 980px) {
       .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sources-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media print {
-      .toolbar, .ox-drawer { display: none; }
+      .toolbar, .ox-drawer, .source-overlay { display: none; }
       body, .stage { background: #fff; padding: 0; }
       .sheet { display: block !important; box-shadow: none; width: 100%; border: none; }
     }
@@ -811,7 +1113,7 @@
     <input id="fileImport" type="file" accept=".json,application/json" style="display:none" onchange="window.avantyureImport(event)" />
     <button id="btnPrint" type="button" onclick="window.print()">Печать / PDF</button>
     <button id="btnReset" type="button" onclick="window.avantyureReset()">Сбросить</button>
-    <span id="statusText" class="status">v24 · Крупные модификаторы и шапка свитка по референсу</span>
+    <span id="statusText" class="status">v24 · Связки, источники и синхронизация ресурсов</span>
   </div>
 
   <div class="stage">
@@ -1041,10 +1343,33 @@
           </div>
           <button type="button" id="btnAddSource" class="active">+ Добавить источник</button>
         </div>
-        <div id="classPageSources" class="class-page__body">
-          <p class="class-page__placeholder">Источники для этого класса появятся здесь после подключения логики.</p>
-        </div>
+        <div id="sourcesGrid" class="sources-grid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Развёрнутый источник поверх страницы класса -->
+  <div id="sourceOverlay" class="source-overlay" role="dialog" aria-modal="true" aria-label="Источник">
+    <div class="source-modal">
+      <div class="source-modal__bar">
+        <div class="source-modal__title-group">
+          <input type="text" id="sourceModalName" class="source-modal__name" placeholder="Название источника" />
+          <button type="button" id="btnCreateLinkCard" class="active">+ Создать связку</button>
+        </div>
+        <button type="button" id="btnCloseSourceOverlay">✕ Закрыть</button>
+      </div>
+
+      <div class="source-modal__res-box">
+        <span>Ресурс с Листа 1:</span>
+        <select id="sourceModalResSelect"></select>
+        <span>Количество / параметр:</span>
+        <input type="text" id="sourceModalResVal" placeholder="0" style="width:92px;" />
+        <span id="sourceModalResHint" style="opacity:.75;font-size:11px;"></span>
+      </div>
+
+      <textarea id="sourceModalNotes" class="source-modal__notes" placeholder="Описание или условие источника..."></textarea>
+
+      <div id="sourceLinksGrid" class="links-cards-grid"></div>
     </div>
   </div>
 
@@ -1100,7 +1425,8 @@
 
     let linksState = {
       classes: [],
-      activeClassId: null
+      activeClassId: null,
+      activeSourceId: null
     };
 
     function createClassItem(index) {
@@ -1108,6 +1434,26 @@
         id: "cls_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
         name: "Класс " + index,
         sources: []
+      };
+    }
+
+    function createSourceItem(index) {
+      return {
+        id: "src_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        name: "Источник " + index,
+        resourceKey: "res1",
+        notes: "",
+        cards: []
+      };
+    }
+
+    function createLinkCard(index) {
+      return {
+        id: "crd_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        title: "Связка " + index,
+        tag: "Тег / условие",
+        power: "+1",
+        body: ""
       };
     }
 
@@ -1119,15 +1465,143 @@
         .replace(/>/g, "&gt;");
     }
 
+    function getResourceOptions() {
+      const list = [];
+      for (let i = 1; i <= 9; i++) {
+        const key = `res${i}`;
+        const nameEl = document.querySelector(`[data-key="${key}_name"]`);
+        const valEl = document.querySelector(`[data-key="${key}_val"]`);
+        const customName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : `Ресурс ${i}`;
+        const val = valEl ? valEl.value : "0";
+        list.push({ key, index: i, label: `${customName} (${val || "0"})`, name: customName, val });
+      }
+      return list;
+    }
+
+    function getActiveClass() {
+      return linksState.classes.find(c => c.id === linksState.activeClassId) || null;
+    }
+
+    function getActiveSource() {
+      const cls = getActiveClass();
+      if (!cls) return null;
+      return (cls.sources || []).find(s => s.id === linksState.activeSourceId) || null;
+    }
+
+    function syncSourceResourceWidgets() {
+      const opts = getResourceOptions();
+      document.querySelectorAll("[data-source-res-select]").forEach(sel => {
+        const key = sel.dataset.sourceResSelect;
+        const currentVal = sel.value || key;
+        sel.innerHTML = opts.map(o => `<option value="${o.key}">${escapeAttr(o.label)}</option>`).join("");
+        sel.value = opts.some(o => o.key === currentVal) ? currentVal : "res1";
+      });
+      document.querySelectorAll("[data-source-res-val]").forEach(inp => {
+        const resKey = inp.dataset.sourceResVal;
+        const sheetValEl = document.querySelector(`[data-key="${resKey}_val"]`);
+        if (sheetValEl && document.activeElement !== inp) {
+          inp.value = sheetValEl.value;
+        }
+      });
+
+      const activeSrc = getActiveSource();
+      const overlay = document.getElementById("sourceOverlay");
+      if (activeSrc && overlay && overlay.classList.contains("is-open")) {
+        const sel = document.getElementById("sourceModalResSelect");
+        const valInp = document.getElementById("sourceModalResVal");
+        const hint = document.getElementById("sourceModalResHint");
+        const resKey = activeSrc.resourceKey || "res1";
+        if (sel) {
+          sel.innerHTML = opts.map(o => `<option value="${o.key}">${escapeAttr(o.label)}</option>`).join("");
+          sel.value = resKey;
+        }
+        const sheetValEl = document.querySelector(`[data-key="${resKey}_val"]`);
+        if (valInp && document.activeElement !== valInp) {
+          valInp.value = sheetValEl ? sheetValEl.value : "0";
+        }
+        if (hint) {
+          const opt = opts.find(o => o.key === resKey);
+          hint.textContent = opt ? `Синхронизировано с «${opt.name}» на Листе 1` : "";
+        }
+      }
+    }
+
+    function renderSourceOverlay() {
+      const overlay = document.getElementById("sourceOverlay");
+      const src = getActiveSource();
+      if (!overlay) return;
+      if (!src) {
+        overlay.classList.remove("is-open");
+        return;
+      }
+      overlay.classList.add("is-open");
+      const nameInp = document.getElementById("sourceModalName");
+      const notesInp = document.getElementById("sourceModalNotes");
+      const cardsGrid = document.getElementById("sourceLinksGrid");
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = src.name || "";
+      if (notesInp && document.activeElement !== notesInp) notesInp.value = src.notes || "";
+      syncSourceResourceWidgets();
+
+      const cards = Array.isArray(src.cards) ? src.cards : [];
+      if (!cards.length) {
+        cardsGrid.innerHTML = `<p class="class-page__placeholder" style="grid-column:1/-1;">Карточек связок пока нет. Нажмите «+ Создать связку».</p>`;
+        return;
+      }
+      cardsGrid.innerHTML = cards.map((card, idx) => `
+        <article class="com-card" data-card-id="${escapeAttr(card.id)}" tabindex="0">
+          <div class="com-card__ribbon">
+            <span>СВЯЗКА · #${idx + 1}</span>
+            <button type="button" class="com-card__del" data-remove-card="${escapeAttr(card.id)}" title="Удалить связку">×</button>
+          </div>
+          <input
+            type="text"
+            class="com-card__title"
+            data-card-field="title"
+            data-card-id="${escapeAttr(card.id)}"
+            value="${escapeAttr(card.title)}"
+            placeholder="Название связки"
+          />
+          <div class="com-card__tag-row">
+            <input
+              type="text"
+              class="com-card__tag"
+              data-card-field="tag"
+              data-card-id="${escapeAttr(card.id)}"
+              value="${escapeAttr(card.tag)}"
+              placeholder="Тег / условие"
+            />
+            <input
+              type="text"
+              class="com-card__power"
+              data-card-field="power"
+              data-card-id="${escapeAttr(card.id)}"
+              value="${escapeAttr(card.power)}"
+              placeholder="+1"
+            />
+          </div>
+          <textarea
+            class="com-card__body"
+            data-card-field="body"
+            data-card-id="${escapeAttr(card.id)}"
+            placeholder="Эффект, триггер или связь..."
+          >${escapeAttr(card.body)}</textarea>
+          <div class="com-card__footer">
+            <span>${escapeAttr(src.name || "Источник")}</span>
+            <span>Наведите для чтения</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
     function renderLinksView() {
       const lobby = document.getElementById("linksLobby");
       const page = document.getElementById("classPage");
       const grid = document.getElementById("linksClassesGrid");
       const titleInput = document.getElementById("classPageTitleInput");
-      const sourcesBox = document.getElementById("classPageSources");
+      const sourcesGrid = document.getElementById("sourcesGrid");
       if (!lobby || !page || !grid) return;
 
-      const activeClass = linksState.classes.find(c => c.id === linksState.activeClassId) || null;
+      const activeClass = getActiveClass();
       if (activeClass) {
         lobby.style.display = "none";
         page.classList.add("is-open");
@@ -1135,20 +1609,57 @@
           titleInput.value = activeClass.name;
           titleInput.dataset.classId = activeClass.id;
         }
-        if (sourcesBox) {
-          if (Array.isArray(activeClass.sources) && activeClass.sources.length) {
-            sourcesBox.innerHTML = activeClass.sources.map((src, i) => `
-              <div class="box" style="margin-bottom:8px;">
-                <strong>Источник ${i + 1}:</strong> ${escapeAttr(src.title || "Без названия")}
-              </div>
-            `).join("");
+        const opts = getResourceOptions();
+        const sources = Array.isArray(activeClass.sources) ? activeClass.sources : [];
+        if (sourcesGrid) {
+          if (!sources.length) {
+            sourcesGrid.innerHTML = `<p class="class-page__placeholder" style="grid-column:1/-1;">Источников пока нет. Нажмите «+ Добавить источник».</p>`;
           } else {
-            sourcesBox.innerHTML = `<p class="class-page__placeholder">Источники ещё не добавлены. Нажмите «+ Добавить источник» (логика будет подключена позже).</p>`;
+            sourcesGrid.innerHTML = sources.map((src, idx) => {
+              const resKey = src.resourceKey || "res1";
+              const resValEl = document.querySelector(`[data-key="${resKey}_val"]`);
+              const resVal = resValEl ? resValEl.value : "0";
+              const initials = (src.name || "И").trim().slice(0, 2).toUpperCase();
+              const selectHtml = opts.map(o => `<option value="${o.key}" ${o.key === resKey ? "selected" : ""}>${escapeAttr(o.name)}</option>`).join("");
+              return `
+                <div class="source-tile" data-source-id="${escapeAttr(src.id)}" title="Открыть источник поверх класса">
+                  <button type="button" class="source-remove" data-remove-source="${escapeAttr(src.id)}" title="Удалить источник">×</button>
+                  <div class="source-tile__top">
+                    <div class="source-tile__badge">${escapeAttr(initials || (idx + 1))}</div>
+                    <input
+                      type="text"
+                      class="source-tile__name"
+                      data-source-name-input="${escapeAttr(src.id)}"
+                      value="${escapeAttr(src.name)}"
+                      placeholder="Название источника"
+                    />
+                  </div>
+                  <div class="source-tile__res-row">
+                    <select class="source-tile__select" data-source-res-select="${escapeAttr(src.id)}">${selectHtml}</select>
+                    <input
+                      type="text"
+                      class="source-tile__val"
+                      data-source-res-val="${resKey}"
+                      data-source-id="${escapeAttr(src.id)}"
+                      value="${escapeAttr(resVal)}"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="source-tile__meta">
+                    <span>Связок: ${(src.cards || []).length}</span>
+                    <span>Открыть ↗</span>
+                  </div>
+                </div>
+              `;
+            }).join("");
           }
         }
+        renderSourceOverlay();
         return;
       }
 
+      linksState.activeSourceId = null;
+      renderSourceOverlay();
       lobby.style.display = "block";
       page.classList.remove("is-open");
 
@@ -1173,7 +1684,7 @@
               placeholder="Название класса"
               aria-label="Название класса"
             />
-            <span class="class-open-hint">Открыть страницу</span>
+            <span class="class-open-hint">Источников: ${(cls.sources || []).length}</span>
           </div>
         `;
       }).join("");
@@ -1261,9 +1772,16 @@
         classes: linksState.classes.map(c => ({
           id: c.id,
           name: c.name,
-          sources: Array.isArray(c.sources) ? c.sources : []
+          sources: Array.isArray(c.sources) ? c.sources.map(s => ({
+            id: s.id,
+            name: s.name,
+            resourceKey: s.resourceKey || "res1",
+            notes: s.notes || "",
+            cards: Array.isArray(s.cards) ? s.cards : []
+          })) : []
         })),
-        activeClassId: linksState.activeClassId
+        activeClassId: linksState.activeClassId,
+        activeSourceId: linksState.activeSourceId
       };
       return data;
     }
@@ -1279,9 +1797,16 @@
         linksState.classes = data._links.classes.map((c, idx) => ({
           id: c.id || ("cls_" + idx),
           name: typeof c.name === "string" ? c.name : ("Класс " + (idx + 1)),
-          sources: Array.isArray(c.sources) ? c.sources : []
+          sources: Array.isArray(c.sources) ? c.sources.map((s, sIdx) => ({
+            id: s.id || ("src_" + idx + "_" + sIdx),
+            name: typeof s.name === "string" ? s.name : ("Источник " + (sIdx + 1)),
+            resourceKey: s.resourceKey || "res1",
+            notes: typeof s.notes === "string" ? s.notes : "",
+            cards: Array.isArray(s.cards) ? s.cards : []
+          })) : []
         }));
         linksState.activeClassId = data._links.activeClassId || null;
+        linksState.activeSourceId = data._links.activeSourceId || null;
       }
       renderLinksView();
     }
@@ -1410,10 +1935,34 @@
       localStorage.removeItem(STORAGE_KEY);
       getFields().forEach(el => { el.value = ""; });
       getProfButtons().forEach(btn => setProfState(btn, 0));
-      linksState = { classes: [], activeClassId: null };
+      linksState = { classes: [], activeClassId: null, activeSourceId: null };
       renderLinksView();
       syncAllModifiers(); setStatus("Поля очищены");
     };
+
+    document.addEventListener("change", function (e) {
+      const target = e.target;
+      if (!target) return;
+      if (target.matches("[data-source-res-select]")) {
+        const cls = getActiveClass();
+        const src = cls && (cls.sources || []).find(s => s.id === target.dataset.sourceResSelect);
+        if (src) {
+          src.resourceKey = target.value;
+          renderLinksView();
+          saveData();
+        }
+        return;
+      }
+      if (target.id === "sourceModalResSelect") {
+        const src = getActiveSource();
+        if (src) {
+          src.resourceKey = target.value;
+          syncSourceResourceWidgets();
+          renderLinksView();
+          saveData();
+        }
+      }
+    });
 
     document.addEventListener("input", function (e) {
       const target = e.target;
@@ -1430,20 +1979,75 @@
       }
       if (target.id === "classPageTitleInput") {
         const cls = linksState.classes.find(c => c.id === target.dataset.classId);
-        if (cls) {
-          cls.name = target.value;
+        if (cls) { cls.name = target.value; saveData(); }
+        return;
+      }
+      if (target.matches("[data-source-name-input]")) {
+        const cls = getActiveClass();
+        const src = cls && (cls.sources || []).find(s => s.id === target.dataset.sourceNameInput);
+        if (src) {
+          src.name = target.value;
+          const badge = target.closest(".source-tile")?.querySelector(".source-tile__badge");
+          if (badge) badge.textContent = (target.value || "И").trim().slice(0, 2).toUpperCase() || "И";
+          if (linksState.activeSourceId === src.id) {
+            const modalName = document.getElementById("sourceModalName");
+            if (modalName && document.activeElement !== modalName) modalName.value = src.name;
+          }
+          saveData();
+        }
+        return;
+      }
+      if (target.matches("[data-source-res-val]")) {
+        const resKey = target.dataset.sourceResVal;
+        const sheetValEl = document.querySelector(`[data-key="${resKey}_val"]`);
+        if (sheetValEl) sheetValEl.value = target.value;
+        syncSourceResourceWidgets();
+        saveData();
+        return;
+      }
+      if (target.id === "sourceModalName") {
+        const src = getActiveSource();
+        if (src) {
+          src.name = target.value;
+          const tileInp = document.querySelector(`[data-source-name-input="${src.id}"]`);
+          if (tileInp && document.activeElement !== tileInp) tileInp.value = src.name;
+          saveData();
+        }
+        return;
+      }
+      if (target.id === "sourceModalResVal") {
+        const src = getActiveSource();
+        if (src) {
+          const resKey = src.resourceKey || "res1";
+          const sheetValEl = document.querySelector(`[data-key="${resKey}_val"]`);
+          if (sheetValEl) sheetValEl.value = target.value;
+          syncSourceResourceWidgets();
+          saveData();
+        }
+        return;
+      }
+      if (target.id === "sourceModalNotes") {
+        const src = getActiveSource();
+        if (src) { src.notes = target.value; saveData(); }
+        return;
+      }
+      if (target.matches("[data-card-field]")) {
+        const src = getActiveSource();
+        const card = src && (src.cards || []).find(c => c.id === target.dataset.cardId);
+        if (card) {
+          card[target.dataset.cardField] = target.value;
           saveData();
         }
         return;
       }
       if (!target.matches("[data-key]")) return;
       if (target.matches("[data-stat-val]")) { syncModifier(target.dataset.statVal); syncOxCalculator(); }
+      if (/^res\d+_(name|val)$/.test(target.dataset.key)) { syncSourceResourceWidgets(); }
       saveData();
     });
 
     document.addEventListener("click", function (e) {
-      const addTile = e.target.closest("#btnAddClassTile");
-      if (addTile) {
+      if (e.target.closest("#btnAddClassTile")) {
         const nextClass = createClassItem(linksState.classes.length + 1);
         linksState.classes.push(nextClass);
         renderLinksView();
@@ -1452,12 +2056,15 @@
         return;
       }
 
-      const removeBtn = e.target.closest("[data-remove-class]");
-      if (removeBtn) {
+      const removeClassBtn = e.target.closest("[data-remove-class]");
+      if (removeClassBtn) {
         e.stopPropagation();
-        const id = removeBtn.dataset.removeClass;
+        const id = removeClassBtn.dataset.removeClass;
         linksState.classes = linksState.classes.filter(c => c.id !== id);
-        if (linksState.activeClassId === id) linksState.activeClassId = null;
+        if (linksState.activeClassId === id) {
+          linksState.activeClassId = null;
+          linksState.activeSourceId = null;
+        }
         renderLinksView();
         saveData();
         setStatus("Класс удалён");
@@ -1469,9 +2076,10 @@
         return;
       }
 
-      const tile = e.target.closest(".class-tile[data-class-id]");
-      if (tile) {
-        linksState.activeClassId = tile.dataset.classId;
+      const classTile = e.target.closest(".class-tile[data-class-id]");
+      if (classTile) {
+        linksState.activeClassId = classTile.dataset.classId;
+        linksState.activeSourceId = null;
         renderLinksView();
         saveData();
         setStatus("Открыта страница класса");
@@ -1480,6 +2088,7 @@
 
       if (e.target.closest("#btnBackToClasses")) {
         linksState.activeClassId = null;
+        linksState.activeSourceId = null;
         renderLinksView();
         saveData();
         setStatus("Возврат к выбору классов");
@@ -1487,7 +2096,76 @@
       }
 
       if (e.target.closest("#btnAddSource")) {
-        setStatus("Кнопка «Добавить источник» готова — опишите её логику");
+        const cls = getActiveClass();
+        if (!cls) return;
+        const src = createSourceItem((cls.sources || []).length + 1);
+        cls.sources.push(src);
+        renderLinksView();
+        saveData();
+        setStatus("Добавлен источник: " + src.name);
+        return;
+      }
+
+      const removeSourceBtn = e.target.closest("[data-remove-source]");
+      if (removeSourceBtn) {
+        e.stopPropagation();
+        const cls = getActiveClass();
+        if (!cls) return;
+        const id = removeSourceBtn.dataset.removeSource;
+        cls.sources = (cls.sources || []).filter(s => s.id !== id);
+        if (linksState.activeSourceId === id) linksState.activeSourceId = null;
+        renderLinksView();
+        saveData();
+        setStatus("Источник удалён");
+        return;
+      }
+
+      if (e.target.closest("[data-source-name-input], [data-source-res-select], [data-source-res-val]")) {
+        e.stopPropagation();
+        return;
+      }
+
+      const sourceTile = e.target.closest(".source-tile[data-source-id]");
+      if (sourceTile) {
+        linksState.activeSourceId = sourceTile.dataset.sourceId;
+        renderSourceOverlay();
+        saveData();
+        setStatus("Открыт источник");
+        return;
+      }
+
+      if (e.target.closest("#btnCloseSourceOverlay") || e.target.id === "sourceOverlay") {
+        linksState.activeSourceId = null;
+        renderSourceOverlay();
+        renderLinksView();
+        saveData();
+        setStatus("Источник закрыт");
+        return;
+      }
+
+      if (e.target.closest("#btnCreateLinkCard")) {
+        const src = getActiveSource();
+        if (!src) return;
+        src.cards = Array.isArray(src.cards) ? src.cards : [];
+        src.cards.push(createLinkCard(src.cards.length + 1));
+        renderSourceOverlay();
+        renderLinksView();
+        saveData();
+        setStatus("Создана карточка связки");
+        return;
+      }
+
+      const removeCardBtn = e.target.closest("[data-remove-card]");
+      if (removeCardBtn) {
+        e.stopPropagation();
+        const src = getActiveSource();
+        if (!src) return;
+        const id = removeCardBtn.dataset.removeCard;
+        src.cards = (src.cards || []).filter(c => c.id !== id);
+        renderSourceOverlay();
+        renderLinksView();
+        saveData();
+        setStatus("Связка удалена");
         return;
       }
 
@@ -1512,3 +2190,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
